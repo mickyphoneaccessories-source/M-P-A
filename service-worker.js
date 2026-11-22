@@ -1,8 +1,9 @@
-const CACHE = "mpa-v107-20261122";
+const CACHE = "mpa-v108-20261122";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./translations.js",
+  "./offline-sync.js",
   "./vendor/html2canvas.min.js",
   "./vendor/supabase.js",
   "./logo.png",

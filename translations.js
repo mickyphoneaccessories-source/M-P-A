@@ -81,3 +81,5 @@ Object.assign(MPA_TRANSLATIONS,{
 "- Stock inayolingia na kutoka":"- Incoming and outgoing stock",
 "- Stock na madeni":"- Stock and debts"
 });
+
+Object.assign(MPA_TRANSLATIONS, {"Kuna rekodi inayohitaji ukaguzi.": "A record needs review.", "Rekodi zinazosubiri kutumwa:": "Records waiting to sync:", "Offline — taarifa za kifaa.": "Offline — device records.", "Stock au deni limebadilika; kagua kabla ya kujaribu tena.": "Stock or debt changed; review before retrying.", "Usawazishaji umesimama; kagua maandalizi ya V108.": "Sync paused; check the V108 setup.", "Jaribu kusawazisha": "Retry sync", "Pakua nakala": "Download backup", "Mabadiliko haya yanahitaji mtandao.": "These changes require an internet connection.", "Imehifadhiwa kwenye kifaa; inasubiri kutumwa.": "Saved on this device; waiting to sync.", "Hifadhi ya kifaa imeshindikana; rekodi haijahifadhiwa.": "Device storage failed; the record was not saved.", "Hifadhi ya kifaa imeshindikana; mauzo hayajahifadhiwa.": "Device storage failed; the sale was not saved.", "Hifadhi ya kifaa imeshindikana; malipo hayajahifadhiwa.": "Device storage failed; the payment was not saved."});

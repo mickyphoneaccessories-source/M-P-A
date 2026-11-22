@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V107 • Micky Phone Accessories</title>
-<meta name="description" content="Micky Phone Accessories — bidhaa, mauzo na usimamizi wa duka.">
-<meta property="og:title" content="Micky Phone Accessories V107">
+<title>M-P-A V108 • Micky Phone Accessories</title>
+<meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yenye hifadhi ya offline.">
+<meta property="og:title" content="Micky Phone Accessories V108">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -113,6 +113,8 @@ html[lang="en"] .sale-history-item:after{content:"View details  ›"}
  #receiptModal .modal{position:static!important;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;padding:0;border-radius:0}
  .receipt-actions{display:none!important}.receipt-sheet{padding:0;max-width:none}.receipt-table thead{display:table-header-group}.receipt-table tr,.receipt-head,.receipt-total,.receipt-foot{break-inside:avoid}.receipt-table{font-size:12px}
 }
+
+.v108-status{position:relative;background:#fff4e5;color:#7b3800;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border-bottom:1px solid #f5c27a}.v108-status[hidden]{display:none}.v108-status span{flex:1;min-width:180px}.v108-status button{border:1px solid currentColor;background:transparent;color:inherit;padding:6px 10px;border-radius:6px}
 </style>
 <script src="vendor/html2canvas.min.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -552,7 +554,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="translations.js"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V107";
+const MPA_APP_VERSION = "V108";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -738,7 +740,7 @@ async function syncProductsFromSupabase({silent=false}={}){
  try{
   // V58: Soma taarifa nyepesi za bidhaa kwanza. image_url inaweza kuwa picha ya Base64 kubwa
   // na kuifanya query nzima iishe kwa statement timeout. Picha zinasomwa kwa maombi tofauti.
-  const rows=[]; const pageSize=1000; let pageFrom=0; let totalReceived=0;
+  const deltaCursor=v108Cursors.products;const rows=[];const removedIds=new Set(); const pageSize=1000; let pageFrom=0; let totalReceived=0;
   // V61: read the visible row count under the same authenticated/RLS context.
   // This helps distinguish incomplete pagination from rows hidden by RLS.
   let expectedRemoteCount=null;
@@ -750,7 +752,7 @@ async function syncProductsFromSupabase({silent=false}={}){
     let pageData=null; let lastPageError=null;
     for(let attempt=1;attempt<=2;attempt++){
       try{
-        const result=await sbClient.from('products').select(productColumns).order('id',{ascending:true}).range(pageFrom,pageFrom+pageSize-1);
+        let query=sbClient.from('products').select(productColumns).order('id',{ascending:true}).range(pageFrom,pageFrom+pageSize-1);if(deltaCursor)query=query.gte('updated_at',deltaCursor);const result=await query;
         if(result.error)throw result.error;
         pageData=Array.isArray(result.data)?result.data:[];
         lastPageError=null;
@@ -767,7 +769,7 @@ async function syncProductsFromSupabase({silent=false}={}){
     totalReceived+=pageData.length;
     for(const row of pageData){
       const id=String(row?.id??'');
-      if(id && !seenRemoteIds.has(id)){seenRemoteIds.add(id);if(row.active!==false)rows.push(row);}
+      if(id && !seenRemoteIds.has(id)){seenRemoteIds.add(id);if(row.active!==false)rows.push(row);else removedIds.add(id);}
     }
     // Advance by the requested range size, not by the number of unique IDs retained.
     // This prevents a duplicate/filtered row from shifting subsequent page boundaries.
@@ -813,7 +815,7 @@ async function syncProductsFromSupabase({silent=false}={}){
   const pending=products.filter(x=>x?.pendingSync);
   // Do not wipe a locally restored Supabase app-state cache just because the dedicated table
   // temporarily returns an empty result (common while RLS/realtime is settling).
-  if(rows.length===0 && products.length>0 && totalReceived===0){
+  if(!deltaCursor && rows.length===0 && products.length>0 && totalReceived===0){
     // V58: A successful-but-empty SELECT can also mean RLS/filtering or a temporary
     // backend issue. Never report this as a successful sync or replace a non-empty list.
     const emptyReadError=new Error('Supabase imerudisha bidhaa 0 wakati mfumo una bidhaa '+products.length+'. Orodha haijabadilishwa ili kuzuia kupotea kwa bidhaa; kagua RLS/connection.');
@@ -826,7 +828,7 @@ async function syncProductsFromSupabase({silent=false}={}){
   const remoteProducts=rows.map(r=>{const x=applyRemoteProduct(r);x.imageLoaded=!!r.__imgOk;if(r.__imgOk){x.imageCheckedAt=r.__imgChecked||1;x.__syncedImage=String(r.image_url||'');}return x;});
   const remoteIdSet=new Set(remoteProducts.map(x=>String(x.id)));
   deletedProductIds=deletedProductIds.filter(id=>!remoteIdSet.has(String(id)));
-  const mergedProducts=[...remoteProducts];
+  const mergedProducts=deltaCursor?v108MergeRows(products.filter(p=>!removedIds.has(String(p.id))&&!deletedProductIds.includes(String(p.id))),remoteProducts):[...remoteProducts];
   // V54: The normalized Supabase products table is authoritative after a complete
   // successful read. Only retain local products that were already explicitly marked
   // pendingSync; do not resurrect stale app-state snapshots as phantom products.
@@ -836,9 +838,9 @@ async function syncProductsFromSupabase({silent=false}={}){
     // hivyo haitoshi tena kuruka bidhaa hapa — tombstone iliyobaki inamaanisha bidhaa
     // haipo DB kabisa, na remoteIdSet tayari inalinda hilo.
     const exists=remoteIdSet.has(key);
-    if(!exists && local.pendingSync===true) mergedProducts.push(local);
+    if(!deltaCursor && !exists && local.pendingSync===true) mergedProducts.push(local);
    }
-  products=mergedProducts;
+  products=mergedProducts;const times=rows.map(r=>r.updated_at).filter(Boolean).sort();if(times.length)v108Cursors.products=times[times.length-1];else if(!deltaCursor)v108Cursors.products=now().toISOString();
   const imageUserId=authProfile?.id;
   imageWork().then(()=>{if(authProfile?.id!==imageUserId)return;for(const row of rows){const p=products.find(x=>String(x.id)===String(row.id));if(p&&row.__imgOk){p.image=row.image_url;p.imageLoaded=true;p.__syncedImage=String(row.image_url||'');p.imageCheckedAt=row.__imgChecked||Date.now();mpaImageCache.set(String(row.id),{image:p.image,imageCheckedAt:p.imageCheckedAt});}}if(typeof saveOfflineSnapshot==='function')saveOfflineSnapshot();{}scheduleRender();}).catch(()=>{});
   if(false)console.info('M-P-A V64 products merge result',{
@@ -979,20 +981,11 @@ async function syncSalesFromSupabase({silent=false,preloadedSales}={}){
  try{
   // V88 Egress: pakua ID tu, kisha mauzo kamili ya siku 21, madeni na yasiyo kwenye kifaa. Ukaguzi kamili mara 1/siku.
   // V107 Egress: kila siku mara 1 tu orodha kamili; vinginevyo pakua mauzo ya siku 3 za karibu na madeni tu.
-  const fullKey='mpa-sales-full-day-v88:'+String(authProfile.id);let fullDone=false;try{fullDone=localStorage.getItem(fullKey)===dateKey(now())&&sales.some(x=>x.supabaseSynced)}catch(e){}
-  const recentFrom=Date.now()-3*864e5;
-  const cachedById=new Map(sales.filter(x=>!x.pendingSync).map(x=>[String(x.supabaseId||x.id),x]));
+  const deltaCursor=v108Cursors.sales;
   const rs=[];let reused=[];
-  if(fullDone){
-   const since=new Date(recentFrom).toISOString().slice(0,10);
-   const r=await sbClient.from('sales').select('*').or('sale_date.gte.'+since+',debt.gt.0');
-   if(r.error)throw r.error;rs.push(...(r.data||[]));
-   const got=new Set(rs.map(x=>String(x.id)));
-   reused=[...cachedById.entries()].filter(([id,c])=>!got.has(id)&&new Date(c.date).getTime()<recentFrom&&!(Number(c.debt||0)>0)).map(([,c])=>c);
-  }else{
-   for(let from=0;from<100000;from+=1000){const r=await sbClient.from('sales').select('*').order('sale_date',{ascending:false}).range(from,from+999);if(r.error)throw r.error;rs.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;}
-  }
-  if(!fullDone){try{localStorage.setItem(fullKey,dateKey(now()))}catch(e){}}
+  for(let from=0;from<100000;from+=1000){let query=sbClient.from('sales').select('id,branch_id,sold_by,sale_date,created_at,updated_at,subtotal,discount,total,paid,debt,notes').order('id',{ascending:true}).range(from,from+999);if(deltaCursor)query=query.gte('updated_at',deltaCursor);const r=await query;if(r.error)throw r.error;rs.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;if(from===99000)throw new Error('Historia ni kubwa; usawazishaji haujakamilika.');}
+  const got=new Set(rs.map(x=>String(x.id)));
+  if(deltaCursor)reused=sales.filter(x=>!got.has(String(x.supabaseId||x.id))&&!x.pendingSync);
   const ids=rs.map(x=>x.id).filter(Boolean);
   let remoteItems=[];
   if(ids.length){
@@ -1017,10 +1010,10 @@ async function syncSalesFromSupabase({silent=false,preloadedSales}={}){
   const remoteMappedFiltered=remoteMapped.filter(r=>!deletedSaleIds.includes(String(r.supabaseId||r.id)));
   const remoteIds=new Set(remoteMappedFiltered.map(r=>String(r.supabaseId??r.id)));
   const mergedSales=[...remoteMappedFiltered];
-  const localOnly=sales.filter(local=>{const key=String(local.supabaseId||local.id);return !deletedSaleIds.includes(key)&&!remoteIds.has(key);});
-  for(const local of localOnly){ local.pendingSync=true; mergedSales.push(local); }
+  const localOnly=sales.filter(local=>{const key=String(local.supabaseId||local.id);return local.pendingSync===true&&!deletedSaleIds.includes(key)&&!remoteIds.has(key);});
+  for(const local of localOnly){mergedSales.push(local);}
   sales=newestSales(mergedSales);
-  if(localOnly.length){(async()=>{for(const local of localOnly.slice(0,20)){const retry=await syncSaleToSupabase(local);if(retry.ok)local.pendingSync=false;}await saveCloudState();scheduleRender();})().catch(()=>{});}
+  const stamps=rs.map(r=>r.updated_at).filter(Boolean).sort();if(stamps.length)v108Cursors.sales=stamps[stamps.length-1];else if(!deltaCursor)v108Cursors.sales=now().toISOString();
   scheduleRender();
   if(!silent)toast('Mauzo yamesawazishwa na Supabase ✓');
   return {ok:true,count:remoteMapped.length};
@@ -1038,7 +1031,7 @@ async function loadCloudState({preserveSales=false}={}){
  try{
     // V88 Egress: usipakue products/sales ndani ya app-state; majedwali yake ndiyo chanzo.
   const keys=["deletedSaleIds","deletedExpenseIds","deletedProductIds","deletedUserIds","customers","expenses","movements","notifications","stockRequests","branches","stores","users","goalTarget","monthlyGoals","activeBranch","storeName","fontSize","imageVersions","smsAutomation"];
-  if(!preserveSales)keys.push("sales");
+  // V108 normalized sales only; never download a second complete history in app-state.
   const {data:row,error}=await sbClient.from("mpa_app_state").select("updated_at,"+keys.map(k=>k+":payload->"+k).join(",")).eq("scope",cloudStateScope).maybeSingle();
   if(error)throw error;
   const data=row?{payload:Object.fromEntries(keys.filter(k=>row[k]!==null&&row[k]!==undefined).map(k=>[k,row[k]])),updated_at:row.updated_at}:null;
@@ -1472,7 +1465,7 @@ async function seedFromDeviceCache(){
  // V91 Egress: tumia picha na mauzo yaliyopo kwenye simu badala ya kupakua yote upya kila ukifungua.
  try{const snap=await readOfflineSnapshot();if(!snap||String(snap.userId)!==String(authProfile?.id))return;
   for(const p of (snap.products||[]))if(p&&p.imageLoaded)mpaImageCache.set(String(p.supabaseId||p.id),{image:p.image||'',imageCheckedAt:Number(p.imageCheckedAt||1)});
-  if(!sales.length&&Array.isArray(snap.sales))sales=snap.sales.filter(x=>!x.pendingSync);
+  if(!sales.length&&Array.isArray(snap.sales))sales=snap.sales;
   if(!products.length&&Array.isArray(snap.products)){products=v104q(snap.products);scheduleRender();}
  }catch(e){}
 }
@@ -1589,24 +1582,24 @@ async function openOfflineFromSnapshot(sessionUserId){
  mpaOfflineMode=true;sessionLoginDay=dateKey(now());document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
  render();toast("Hauko mtandaoni");return true;
 }
-window.addEventListener("online",()=>{if(!authProfile)return;if(mpaOfflineMode){mpaOfflineMode=false;restoreDailySession().catch(()=>{});return}forceRefreshApp();});
+// V108 handles reconnection after validating the live account and flushing the outbox.
 async function restoreDailySession(){
  if(!sbClient)return false;
  try{
   const {data,error}=await sbClient.auth.getSession();const session=data?.session;
-  if(error||!session?.user)return false;
+  if(error||!session?.user){const marker=readLoginDay();if(marker&&(navigator.onLine===false||v108ConnectionFailure(error)))return await openOfflineFromSnapshot(marker.userId);return false;}
   if(!validLoginDay(readLoginDay(),session.user.id)){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
   if(navigator.onLine===false)return await openOfflineFromSnapshot(session.user.id);
   let actual;try{actual=await sbClient.auth.getUser();}catch(e){return await openOfflineFromSnapshot(session.user.id);}
-  if(actual.error&&/fetch|network|Failed/i.test(String(actual.error.message||actual.error)))return await openOfflineFromSnapshot(session.user.id);
+  if(actual.error&&v108ConnectionFailure(actual.error))return await openOfflineFromSnapshot(session.user.id);
   if(actual.error||!actual.data?.user)return false;
   mpaOfflineMode=false;
-  const result=await sbClient.from('profiles').select('*').eq('id',actual.data.user.id).maybeSingle();if(result.error||!result.data||result.data.active===false||actual.data.user.user_metadata?.active===false){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
+  const result=await sbClient.from('profiles').select('*').eq('id',actual.data.user.id).maybeSingle();if(result.error&&v108ConnectionFailure(result.error))return await openOfflineFromSnapshot(session.user.id);if(result.error||!result.data||result.data.active===false||actual.data.user.user_metadata?.active===false){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
   const profile=result.data;if(!['admin','user'].includes(profile.role))return false;
   authProfile={...profile,id:actual.data.user.id,username:profile.username||actual.data.user.email?.split('@')[0],permissions:profile.role==='admin'?['all']:flattenPermissions(profile.permissions),active:true};
   sessionLoginDay=dateKey(now());document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
   render();mpaInitialSync();return true;
- }catch(e){return false;}
+ }catch(e){const marker=readLoginDay();if(marker&&v108ConnectionFailure(e))return await openOfflineFromSnapshot(marker.userId);return false;}
 }
 async function logout(){clearLoginDay();sessionLoginDay=null;if(sbClient){try{await sbClient.auth.signOut()}catch(e){}}authProfile=null;location.reload()}
 
@@ -1653,7 +1646,7 @@ function previewImage(e){
 }
 const actionLocks=new Set();
 async function runOnce(key,fn){
- if(navigator.onLine===false){toast("Hauko mtandaoni. Unganisha mtandao kuhifadhi.");return {ok:false,offline:true};}
+ if((navigator.onLine===false||mpaOfflineMode)&&!["sale-save","extra-sale","expense-save","debt-pay"].includes(key)){toast("Hauko mtandaoni. Unganisha mtandao kuhifadhi.");return {ok:false,offline:true};}
  if(actionLocks.has(key)){toast("Tafadhali subiri, kitendo hiki bado kinahifadhiwa.");return {ok:false,busy:true};}
  actionLocks.add(key);
  try{return await fn();}finally{actionLocks.delete(key);}
@@ -1961,10 +1954,10 @@ async function makeSale(){
   const items=[...uniqueCart.values()].map(item=>{const p=products.find(x=>String(x.id)===String(item.productId));const line=p.price*item.qty;return {productId:p.id,product:p.name,qty:item.qty,price:p.price,buy:p.buy,lineTotal:line}});
   if(!items.length){toast("Chagua angalau bidhaa moja.");return {ok:false}}
   const profit=saleProfit({items,total,subtotal,discount});const recordedAt=now().toISOString();
-  const oldQty=new Map();
+  const oldQty=new Map();const oldMovements=[...movements];
   items.forEach(x=>{const p=products.find(y=>y.id===x.productId);oldQty.set(p.id,p.qty);p.qty=Math.max(0,Number(p.qty||0)-Number(x.qty||0));movements.unshift({id:crypto.randomUUID(),productId:p.id,type:"sale",qty:x.qty,user:currentUser(),note:"Mauzo",date:new Date(saleDate+"T12:00:00").toISOString()})});
   const order={id:crypto.randomUUID(),items,productId:items[0].productId,product:items[0].product,qty:items[0].qty,price:items[0].price,discount,total,subtotal,profit,customer,recordedAt,date:saleDate===dateKey(now())?recordedAt:new Date(saleDate+"T12:00:00+03:00").toISOString(),user:currentUser(),paid:salePaid,note,customerPhone,amountPaid:salePaid?total:0,initialAmountPaid:salePaid?total:0,creditSale:!salePaid,debt:salePaid?0:total,payments:[],paymentMethod:salePaid?(window.v104PayMethod||"cash"):""};order.branchId=activeBranch||"";
-  const saleSync=await syncSaleToSupabase(order);
+  let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;toast("Hifadhi ya kifaa imeshindikana; mauzo hayajahifadhiwa.");return {ok:false,error:e};}
   if(!saleSync.ok){
    // Dedicated sales table ikigoma, usifute mauzo yaliyofanyika. Yahifadhi kwenye Supabase app-state
    // kama pendingSync na yatumwe tena moja kwa moja sync ikipatikana.
@@ -1974,7 +1967,7 @@ async function makeSale(){
    showSavedSale(order);
    notify(salePaid?"Mauzo yamelipwa":"Mauzo yamewekwa deni",customer+" • "+money(total),"sales",order.id);
    const e=saleSync.error||{};const code=e.code?String(e.code):"ERR";const msg=e.message?String(e.message):String(e);
-   toast(fallback.ok?"Mauzo yamehifadhiwa kwenye cloud na yanasubiri sync ya Sales ✓":"Mauzo yamehifadhiwa kwenye orodha; sync ya cloud itajaribiwa tena.");
+   toast("Imehifadhiwa kwenye kifaa; inasubiri kutumwa.");void v108Flush();
    return {ok:true,pendingSync:true,error:e};
   }
   order.pendingSync=false;
@@ -2578,6 +2571,7 @@ let mpaSyncTimer=null;
 let mpaSyncBusy=false;
 let mpaRealtimeDebounce=null;
 function scheduleRemoteRefresh(){
+ if(document.hidden||navigator.onLine===false||mpaOfflineMode)return;
  // Realtime hutuma event tofauti kwa products, sales na sale_items kwa mabadiliko yale yale.
  // Ziunganishe: full SELECT ya bidhaa + historia ya mauzo isirudiwe mara nyingi ndani ya sekunde chache.
  if(mpaRealtimeDebounce)clearTimeout(mpaRealtimeDebounce);
@@ -2590,13 +2584,13 @@ function scheduleRemoteRefresh(){
  },1200);
 }
 async function refreshRemoteDataFast(){
- if(!sbClient||!authProfile)return;
+ if(!sbClient||!authProfile||document.hidden||navigator.onLine===false||mpaOfflineMode||v108Queue.length)return;
  if(mpaSyncBusy){mpaRealtimeFullSyncQueued=true;return;}
  const nowAt=Date.now();
  if(nowAt-mpaLastRealtimeFullSyncAt<MPA_REALTIME_FULL_SYNC_MIN_GAP){mpaRealtimeFullSyncQueued=true;return;}
  mpaSyncBusy=true;mpaLastRealtimeFullSyncAt=nowAt;
  try{
-  await Promise.all([syncProductsReliable({silent:true}),syncSalesFromSupabase({silent:true})]);
+  await refreshBusinessData();
   // Do not redraw the whole app while a sale form is open: preserve the in-progress order.
   const saleFormOpen=!document.getElementById("saleEntryView")?.classList.contains("hidden");
   if(!saleFormOpen){
@@ -2618,7 +2612,7 @@ async function refreshRemoteDataFast(){
 let lastSeenRemoteNotificationIds=new Set();
 let mpaLiveBusy=false,mpaLiveTimer=null,mpaLiveLastAt="";
 async function scheduleRemoteNotificationRefresh(eventPayload){
- if(!sbClient||!authProfile||mpaLiveBusy)return;
+ if(!sbClient||!authProfile||mpaLiveBusy||document.hidden||navigator.onLine===false||mpaOfflineMode)return;
  // Only the small shared parts are read (notifications, requests, user limits) — never the full snapshot,
  // which can overwrite freshly synced products and is too large for realtime/phone networks.
  mpaLiveBusy=true;
@@ -2663,7 +2657,7 @@ async function scheduleRemoteNotificationRefresh(eventPayload){
 // V87: Realtime + focus/visibility refresh are primary. Keep only a low-frequency
 // 5-minute fallback for missed events; the old 15-second polling caused repeated
 // PostgREST reads and unnecessary Egress while the app was idle.
-function startLivePolling(){registerPushSubscription();if(mpaLiveTimer)clearInterval(mpaLiveTimer);mpaLiveTimer=setInterval(()=>{if(authProfile&&navigator.onLine!==false&&!document.hidden)scheduleRemoteNotificationRefresh()},120000)}
+function startLivePolling(){registerPushSubscription();if(mpaLiveTimer)clearInterval(mpaLiveTimer);mpaLiveTimer=setInterval(()=>{if(authProfile&&navigator.onLine!==false&&!document.hidden)scheduleRemoteNotificationRefresh()},300000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&authProfile)scheduleRemoteNotificationRefresh()});
 window.addEventListener("focus",()=>{if(authProfile)scheduleRemoteNotificationRefresh()});
 function startSupabaseRealtime(){
@@ -2750,7 +2744,7 @@ window.addEventListener("load",async()=>{
      const session=data?.session;
      if(isPasswordRecoveryLink()){if(session?.user){showPasswordReset();return;}clearRecoveryFlag();alert(translateText("Link ya kubadilisha password imekwisha muda au imeshatumika. Gusa \"Umesahau password?\" uombe link mpya."));}
      else if(MPA_RESET_LINK_ERROR){alert(translateText("Link ya kubadilisha password imekwisha muda au imeshatumika. Gusa \"Umesahau password?\" uombe link mpya."));history.replaceState(null,"",location.pathname);}
-     if(session?.user)await restoreDailySession();
+     await restoreDailySession();
    }catch(e){console.warn("Session restore failed",e)}
 }
  // Login na session vinadhibitiwa na Supabase Auth pekee.
@@ -3136,7 +3130,7 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   const order=v107buildExtraSale(title,price,currentUser(),"cash",now().toISOString());order.branchId=activeBranch||"";
   const r=await syncSaleToSupabase(order);if(!r.ok)order.pendingSync=true;sales.unshift(order);sales=newestSales(sales);
   await saveCloudState();v94closeModal();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
-  toast(r.ok?translateText("Mauzo ya ziada yamehifadhiwa ✓"):translateText("Yamehifadhiwa; yatatumwa cloud mtandao ukirudi."));scheduleRender();});
+  toast(r.ok?translateText("Mauzo ya ziada yamehifadhiwa ✓"):translateText("Imehifadhiwa kwenye kifaa; inasubiri kutumwa."));scheduleRender();});
 }
-</script></body>
+</script><script src="offline-sync.js"></script></body>
 </html>
