@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V111 • Micky Phone Accessories</title>
+<title>M-P-A V112 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
-<meta property="og:title" content="Micky Phone Accessories V111">
+<meta property="og:title" content="Micky Phone Accessories V112">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -551,10 +551,10 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=111"></script>
+<script src="translations.js?v=112"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V111";
+const MPA_APP_VERSION = "V112";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -965,7 +965,7 @@ async function deleteSaleFromSupabase(s){
 async function syncSalesFromSupabase({silent=false,preloadedSales,businessDay,fullHistory=false}={}){
  if(!sbClient||!authProfile)return {ok:false,skipped:true};
  try{
-  // V111: explicit date reads bypass cursors; legacy schemas need no V108 migration to read.
+  // V112: explicit date reads bypass cursors; legacy schemas need no V108 migration to read.
   let deltaCursor=(businessDay||fullHistory)?null:v108Cursors.sales;
   let rs=[];let reused=[];
   for(let schemaAttempt=0;schemaAttempt<2;schemaAttempt++){
@@ -2863,13 +2863,21 @@ function v99toggleRecipient(i,checked){const c=v99SmsRecipients[i];if(!c)return;
 function v99selectAll(checked){v99SmsSelected=new Set(checked?v99SmsRecipients.map(c=>c.phone):[]);document.querySelectorAll('#v99Recipients input[type="checkbox"]').forEach(el=>{el.checked=checked});v99updateSelection()}
 function v99updateSelection(){const count=v99selectedPhones().length,all=document.getElementById('v99SelectAll'),label=document.getElementById('v99SelectedCount');if(all){all.checked=v99SmsRecipients.length>0&&count===v99SmsRecipients.length;all.indeterminate=count>0&&count<v99SmsRecipients.length;all.disabled=!v99SmsRecipients.length}if(label)label.textContent=count+" / "+v99SmsRecipients.length}
 function v105filterSms(q){const t=String(q||"").toLowerCase().trim(),d=t.replace(/\D/g,"");let shown=0;document.querySelectorAll("#v99Recipients [data-sms-i]").forEach(el=>{const c=v99SmsRecipients[+el.dataset.smsI]||{};const ok=!t||String(c.name||"").toLowerCase().includes(t)||(d&&String(c.phone||"").replace(/\D/g,"").includes(d));el.style.display=ok?"flex":"none";if(ok)shown++});const e=document.getElementById("v105SmsNone");if(e)e.style.display=shown||!v99SmsRecipients.length?"none":"block"}
-function openBulkSms(){if(!isRealAdmin()){toast("Admin pekee anatuma SMS kwa wateja.");return}v99SmsRecipients=v95phones();v99SmsSelected=new Set();const list=v99SmsRecipients;
+/* V112: recipients are temporary to this SMS, never saved as customers. */
+function v112phone(value){const raw=String(value||"").trim();if(!/^[+\d\s().-]+$/.test(raw))return "";let d=raw.replace(/\D/g,"");if(d.startsWith("0"))d="255"+d.slice(1);else if(d.length===9)d="255"+d;return /^255\d{9}$/.test(d)?"+"+d:""}
+function v112renderSmsRecipients(){const box=document.getElementById("v99Recipients");if(!box)return;const list=v99SmsRecipients;box.innerHTML=(list.map((c,i)=>`<div data-sms-i="${i}" class="v94-r" style="display:flex;align-items:center;gap:10px;padding:8px 0"><label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0"><input type="checkbox" aria-label="${esc(c.name||c.phone)}" onchange="v99toggleRecipient(${i},this.checked)"><span style="overflow-wrap:anywhere">${esc(c.name||"")}<br><small class="muted">${esc(c.phone)}</small></span></label><button class="btn" style="background:#25D366;color:#fff;padding:8px 12px" onclick="v95waOne(${i})">WhatsApp</button></div>`).join("")||`<div class="muted">${translateText("Hakuna mteja mwenye namba.")}</div>`)+`<div id="v105SmsNone" class="muted" style="display:none;padding:8px 0">${translateText("Hakuna mteja anayelingana.")}</div>`;box.querySelectorAll('input[type="checkbox"]').forEach((el,i)=>{el.checked=v99SmsSelected.has(list[i]?.phone)});v99updateSelection();v105filterSms(document.getElementById("v105SmsQ")?.value||"")}
+function v112addSmsRecipients(list){let count=0;for(const c of list){const phone=v112phone(c.phone);if(!phone)continue;let found=v99SmsRecipients.find(p=>v112phone(p.phone)===phone);if(!found){found={name:String(c.name||phone).trim().slice(0,100),phone};v99SmsRecipients.push(found);count++}v99SmsSelected.add(found.phone)}const q=document.getElementById("v105SmsQ");if(q)q.value="";v112renderSmsRecipients();return count}
+function v112showManual(){const box=document.getElementById("v112Manual");if(box)box.hidden=!box.hidden;if(box&&!box.hidden)document.getElementById("v112SmsPhone")?.focus()}
+function v112manualSms(){const el=document.getElementById("v112SmsPhone"),phone=v112phone(el?.value);if(!phone){toast("Weka namba sahihi, mfano 0712345678 au +255712345678.");return}v112addSmsRecipients([{phone}]);if(el)el.value="";const box=document.getElementById("v112Manual");if(box)box.hidden=true;toast("Namba imechaguliwa kwa SMS hii.")}
+async function v112pickSmsContacts(){if(!(navigator.contacts&&typeof navigator.contacts.select==="function")){const box=document.getElementById("v112Manual");if(box)box.hidden=false;document.getElementById("v112SmsPhone")?.focus();toast("Simu/kivinjari hiki hakiruhusu kuchagua contacts; nakili namba kutoka Contacts au uiandike hapa.");return}try{const list=await navigator.contacts.select(["name","tel"],{multiple:true});if(!list?.length)return;const recipients=list.flatMap(c=>(c.tel||[]).map(phone=>({phone,name:c.name?.[0]||""})));if(!recipients.some(c=>v112phone(c.phone))){toast("Contacts ulizochagua hazina namba sahihi.");return}v112addSmsRecipients(recipients);toast("Contacts zimechaguliwa kwa SMS hii.")}catch(e){if(e?.name!=="AbortError")toast("Contacts hazikufunguka; andika namba mwenyewe.")}}
+function openBulkSms(){if(!isRealAdmin()){toast("Admin pekee anatuma SMS kwa wateja.");return}v99SmsRecipients=v95phones();v99SmsSelected=new Set();
  v94modal(`<div class="modalhead"><h2>${translateText("SMS kwa wateja")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
- <input id="v105SmsQ" type="search" autocomplete="off" inputmode="search" placeholder="🔍 ${esc(translateText("Tafuta jina au namba ya mteja"))}" oninput="v105filterSms(this.value)" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #ccc;font-size:16px">
+ <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="v105SmsQ" type="search" autocomplete="off" placeholder="${esc(translateText("Tafuta jina au namba ya mteja"))}" oninput="v105filterSms(this.value)" style="flex:1;min-width:0;padding:12px;border-radius:8px;border:1px solid var(--border);font-size:16px"><button class="btn" type="button" aria-label="${esc(translateText("Contacts za simu"))}" title="${esc(translateText("Contacts za simu"))}" onclick="v112pickSmsContacts()" style="min-width:44px;height:44px">📇</button><button class="btn" type="button" aria-label="${esc(translateText("Andika namba"))}" title="${esc(translateText("Andika namba"))}" onclick="v112showManual()" style="min-width:44px;height:44px">＋</button></div>
+ <div id="v112Manual" hidden style="margin-bottom:10px"><label for="v112SmsPhone">${translateText("Namba ya simu")}</label><div style="display:flex;gap:6px;margin-top:6px"><input id="v112SmsPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="0712345678" style="flex:1;min-width:0;padding:12px;font-size:16px"><button class="btn blue" type="button" onclick="v112manualSms()">${translateText("Ongeza")}</button></div></div>
  <label class="v94-r" style="display:flex;align-items:center;gap:10px"><input id="v99SelectAll" type="checkbox" onchange="v99selectAll(this.checked)"><b>${translateText("Chagua wote")}</b><span id="v99SelectedCount" class="muted" style="margin-left:auto"></span></label>
- <div id="v99Recipients" style="max-height:30vh;overflow:auto;margin:8px 0 12px">${list.map((c,i)=>`<div data-sms-i="${i}" class="v94-r" style="display:flex;align-items:center;gap:10px;padding:8px 0"><label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0"><input type="checkbox" aria-label="${esc(c.name||c.phone)}" onchange="v99toggleRecipient(${i},this.checked)"><span style="overflow-wrap:anywhere">${esc(c.name||"")}<br><small class="muted">${esc(c.phone)}</small></span></label><button class="btn" style="background:#25D366;color:#fff;padding:8px 12px" onclick="v95waOne(${i})">WhatsApp</button></div>`).join("")||`<div class="muted">${translateText("Hakuna mteja mwenye namba.")}</div>`}<div id="v105SmsNone" class="muted" style="display:none;padding:8px 0">${translateText("Hakuna mteja anayelingana.")}</div></div>
- <div class="field"><label>${translateText("Ujumbe")}</label><textarea id="v95BulkText" rows="5">${esc(MPA_SHOP_TITLE+":\n")}</textarea></div>
- <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div>`);v99updateSelection()}
+ <div id="v99Recipients" style="max-height:30vh;overflow:auto;margin:8px 0 12px"></div>
+ <div class="field"><label>${translateText("Ujumbe")}</label><textarea id="v95BulkText" rows="5" maxlength="1600">${esc(MPA_SHOP_TITLE+":\n")}</textarea></div>
+ <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div>`);v112renderSmsRecipients()}
 function v95sendBulk(){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  const nums=list.map(c=>c.phone).join(","),ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
  location.href=ios?`sms:/open?addresses=${nums}&body=${encodeURIComponent(t)}`:`sms:${nums}?body=${encodeURIComponent(t)}`}
@@ -2986,12 +2994,13 @@ function v98addExisting(){const st=v94store();if(!st)return;const p=products.fin
 
 /* ===== V96: DarSMS (Sender ID) ===== */
 async function v96sendDarsms(to,message,btn,provider,quiet){provider=provider==="swala"?"swala":"darsms";if(!sbClient){toast("Hakuna mtandao.");return false}if(navigator.onLine===false){toast("Hauko mtandaoni.");return false}
- const old=btn?.textContent;if(btn){btn.disabled=true;btn.textContent=translateText("Inatuma…")}
+ if(window.v112SmsBusy)return false;if(!message?.trim()||message.trim().length>1600){toast("Andika ujumbe usiozidi herufi 1600.");return false}if(!Array.isArray(to)||!to.length||to.length>500||to.some(n=>!v112phone(n))){toast("Kagua namba za wapokeaji; kiwango cha juu ni 500.");return false}window.v112SmsBusy=true;
+ const old=btn?.textContent;const controls=[...document.querySelectorAll("#v96BulkBtn,#v104BulkSwala,#v104RemSwala,#v96RemBtn")].map(el=>({el,disabled:el.disabled}));controls.forEach(({el})=>el.disabled=true);if(btn){btn.disabled=true;btn.textContent=translateText("Inatuma…")}
  try{const {data,error}=await sbClient.functions.invoke("mpa-send-sms",{body:{to,message,provider,auto:!!quiet}});
   if(error){let m=error.message;try{const b=await error.context.clone().json();m=b.error||m}catch(e){}throw new Error(m)}
   if(data?.error)throw new Error(data.error);toast(translateText("SMS imetumwa kwa")+" "+(data?.count||to.length)+" ✓");v104setPref("smsProvider",provider);if(isRealAdmin()){smsAutomation={...smsAutomation,provider};saveCloudState().catch(()=>{})}return true}
  catch(e){if(quiet)toast(translateText("SMS haijatumwa: ")+(e.message||e));else alert(translateText("SMS haijatumwa: ")+(e.message||e));return false}
- finally{if(btn){btn.disabled=false;btn.textContent=old}}}
+ finally{window.v112SmsBusy=false;controls.forEach(({el,disabled})=>el.disabled=disabled);if(btn){btn.disabled=false;btn.textContent=old}}}
 async function v96bulkDarsms(provider){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  if(!confirm(translateText("Tuma SMS kwa wateja")+" "+list.length+"? "+translateText("Itatumia credits za")+" "+(provider==="swala"?"SwalaSMS":"DarSMS")+"."))return;
  if(await v96sendDarsms(list.map(c=>c.phone),t,document.getElementById(provider==="swala"?"v104BulkSwala":"v96BulkBtn"),provider))v94closeModal()}
@@ -3101,7 +3110,7 @@ async function v106runAutoSms(){
   const {data,error}=await sbClient.functions.invoke("mpa-auto-sms",{body:{}});
   if(error){let m=error.message;try{const b=await error.context.clone().json();m=b.error||m}catch(e){}throw new Error(m)}
   if(data?.error)throw new Error(data.error);
-  alert(translateText("Ukaguzi umekamilika")+": "+Number(data?.stockSent||0)+" "+translateText("SMS za stock")+", "+Number(data?.debtSent||0)+" "+translateText("za madeni")+"."+(data?.errors?.length?"\n"+translateText("Baadhi hazijatumwa; kagua Secrets na salio."):""));
+  alert(translateText("Ukaguzi umekamilika")+": "+Number(data?.stockSent||0)+" "+translateText("SMS za stock")+", "+Number(data?.debtSent||0)+" "+translateText("za madeni")+"."+(data?.errors?.length?"\n"+translateText("Baadhi hazijatumwa; kagua Secrets na salio.")+"\n"+data.errors.slice(0,6).map(e=>String(e)).join("\n"):""));
  }catch(e){alert(translateText("SMS otomatiki haijafanya kazi")+": "+String(e?.message||e))}
  finally{if(btn)btn.disabled=false}
 }
@@ -3123,5 +3132,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=111"></script></body>
+</script><script src="online-support.js?v=112"></script></body>
 </html>
