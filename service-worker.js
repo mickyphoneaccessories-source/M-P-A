@@ -1,4 +1,4 @@
-const CACHE = "mpa-v108-20261122";
+const CACHE = "mpa-v109-20261127";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

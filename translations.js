@@ -83,3 +83,15 @@ Object.assign(MPA_TRANSLATIONS,{
 });
 
 Object.assign(MPA_TRANSLATIONS, {"Kuna rekodi inayohitaji ukaguzi.": "A record needs review.", "Rekodi zinazosubiri kutumwa:": "Records waiting to sync:", "Offline — taarifa za kifaa.": "Offline — device records.", "Stock au deni limebadilika; kagua kabla ya kujaribu tena.": "Stock or debt changed; review before retrying.", "Usawazishaji umesimama; kagua maandalizi ya V108.": "Sync paused; check the V108 setup.", "Jaribu kusawazisha": "Retry sync", "Pakua nakala": "Download backup", "Mabadiliko haya yanahitaji mtandao.": "These changes require an internet connection.", "Imehifadhiwa kwenye kifaa; inasubiri kutumwa.": "Saved on this device; waiting to sync.", "Hifadhi ya kifaa imeshindikana; rekodi haijahifadhiwa.": "Device storage failed; the record was not saved.", "Hifadhi ya kifaa imeshindikana; mauzo hayajahifadhiwa.": "Device storage failed; the sale was not saved.", "Hifadhi ya kifaa imeshindikana; malipo hayajahifadhiwa.": "Device storage failed; the payment was not saved."});
+
+Object.assign(MPA_TRANSLATIONS,{
+"Chagua tarehe sahihi ya mauzo, si siku ya baadaye.":"Choose a valid sale date, not a future day.",
+"Inathibitisha…":"Approving…","Inakataa…":"Rejecting…",
+"Uamuzi haujahifadhiwa; jaribu tena. Bidhaa iliyothibitishwa haitabadilishwa mara mbili.":"Decision was not saved; retry. The already applied product change will not be repeated.",
+"Taarifa zimesomwa; baadhi ya rekodi za kifaa bado zinahitaji ukaguzi.":"Records loaded; some device records still need review.",
+"Maandalizi ya usawazishaji hayajakamilika; Admin akague SQL ya V108.":"Sync setup is incomplete; Admin should check V108 SQL.",
+"Ruhusa ya kuhifadhi imekataliwa; Admin akague ruhusa za akaunti.":"Saving permission denied; Admin should check account permissions.",
+"Huduma haipatikani kwa sasa; rekodi imebaki kwenye kifaa.":"Service temporarily unavailable; the record remains on this device.",
+"Rekodi haijakubaliwa; kagua kosa kabla ya kujaribu tena.":"Record rejected; review the error before retrying.",
+"Kagua mtandao au ingia tena.":"Check connection or sign in again."
+});
