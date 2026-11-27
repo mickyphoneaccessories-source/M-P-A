@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V112 • Micky Phone Accessories</title>
+<title>M-P-A V113 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
-<meta property="og:title" content="Micky Phone Accessories V112">
+<meta property="og:title" content="Micky Phone Accessories V113">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -554,7 +554,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="translations.js?v=112"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V112";
+const MPA_APP_VERSION = "V113";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -2744,7 +2744,7 @@ window.addEventListener("load",async()=>{
 
 /* ===== V94: Store zangu (bidhaa za akiba) + Kumkumbusha deni ===== */
 const MPA_SHOP_PHONE="+255767203506";
-const MPA_SHOP_TITLE="MICKY PHONE ACCESSORIES";
+const MPA_SHOP_TITLE="MICKY PHONE ACCESSORIES",MPA_SMS_SHOP="Micky Phone Accessories";
 function v94fmt(n){return Math.round(Number(n||0)).toLocaleString("en-US")}
 function v94canStore(){const u=currentUserObj?.();return u?.role==="admin"||can("manage_settings")||can("create_products")}
 let v94StoreId=null,v94StoreFilter="all";
@@ -2822,7 +2822,7 @@ function v94debtLink(s){const items=(s.items||[{product:s.product,qty:s.qty||1,p
  return location.origin+location.pathname.replace(/index\.html$/,"")+"#d="+v94b64(c)}
 function v94custPhone(s){if(s.customerPhone)return s.customerPhone;const c=customers.find(c=>String(c.name||"").trim().toLowerCase()===String(s.customer||"").trim().toLowerCase());return c?.phone||""}
 function v94custName(s){const c=customers.find(c=>String(c.name||"").trim().toLowerCase()===String(s.customer||"").trim().toLowerCase());return c?.name||s.customer||"Mteja"}
-function v94reminderText(s){return `Habari ${v94custName(s)},\n\n${MPA_SHOP_TITLE} - ${MPA_SHOP_PHONE} tunakukumbusha kulipia deni lako la order ${String(s.id).slice(-8).toUpperCase()} lenye thamani ya ${v94fmt(saleDebtBalance(s))} ulionunua ${v94date(s.date)}.\n\nKuweza kuona mlolongo wa malipo yako katika deni hili, bofya link hapo chini👇🏼\n\n${v94debtLink(s)}\n\nAsante kwa kuendelea kutuamini na kufanya biashara nasi. Wewe ni sehemu muhimu ya familia yetu ya wateja. Tunakukaribisha tena kwa huduma bora, bidhaa zenye ubora na bei rafiki. Karibu sana Micky Phone Accessories and Home Decoration – Tunathamini sana uwepo wako! 🛍️`}
+function v94reminderText(s){return `Habari ${v94custName(s)},\n\n${MPA_SMS_SHOP} - ${MPA_SHOP_PHONE} tunakukumbusha kulipia deni lako la order ${String(s.id).slice(-8).toUpperCase()} lenye thamani ya ${v94fmt(saleDebtBalance(s))} ulionunua ${v94date(s.date)}.\n\nKuweza kuona mlolongo wa malipo yako katika deni hili, bofya link hapo chini👇🏼\n\n${v94debtLink(s)}\n\nAsante kwa kuendelea kutuamini na kufanya biashara nasi. Wewe ni sehemu muhimu ya familia yetu ya wateja. Tunakukaribisha tena kwa huduma bora, bidhaa zenye ubora na bei rafiki. Karibu sana Micky Phone Accessories and Home Decoration – Tunathamini sana uwepo wako! 🛍️`}
 function v94intl(ph){let d=String(ph||"").replace(/\D/g,"");if(d.startsWith("0"))d="255"+d.slice(1);else if(d.length===9)d="255"+d;return d}
 function openDebtReminder(id){const s=sales.find(x=>String(x.id)===String(id));if(!s)return;const ph=v94custPhone(s);
  v94modal(`<div class="modalhead"><h2>${translateText("Mkumbushe Deni")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
@@ -2876,8 +2876,8 @@ function openBulkSms(){if(!isRealAdmin()){toast("Admin pekee anatuma SMS kwa wat
  <div id="v112Manual" hidden style="margin-bottom:10px"><label for="v112SmsPhone">${translateText("Namba ya simu")}</label><div style="display:flex;gap:6px;margin-top:6px"><input id="v112SmsPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="0712345678" style="flex:1;min-width:0;padding:12px;font-size:16px"><button class="btn blue" type="button" onclick="v112manualSms()">${translateText("Ongeza")}</button></div></div>
  <label class="v94-r" style="display:flex;align-items:center;gap:10px"><input id="v99SelectAll" type="checkbox" onchange="v99selectAll(this.checked)"><b>${translateText("Chagua wote")}</b><span id="v99SelectedCount" class="muted" style="margin-left:auto"></span></label>
  <div id="v99Recipients" style="max-height:30vh;overflow:auto;margin:8px 0 12px"></div>
- <div class="field"><label>${translateText("Ujumbe")}</label><textarea id="v95BulkText" rows="5" maxlength="1600">${esc(MPA_SHOP_TITLE+":\n")}</textarea></div>
- <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div>`);v112renderSmsRecipients()}
+ <div class="field"><label>${translateText("Ujumbe")}</label><textarea id="v95BulkText" rows="5" maxlength="1600">${esc(MPA_SMS_SHOP+":\n")}</textarea><div id="v113CapsHint" class="muted" style="font-size:13px;margin-top:4px">${translateText("SwalaSMS hukataa ujumbe wenye herufi kubwa nyingi; andika kwa herufi za kawaida.")}</div></div>
+ <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div><button id="v113SwalaCheck" class="btn" type="button" style="width:100%;padding:12px;margin-top:8px" onclick="v113checkSwala()">🔎 ${translateText("Kagua SwalaSMS (key, salio, jina la mtumaji)")}</button>`);v112renderSmsRecipients()}
 function v95sendBulk(){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  const nums=list.map(c=>c.phone).join(","),ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
  location.href=ios?`sms:/open?addresses=${nums}&body=${encodeURIComponent(t)}`:`sms:${nums}?body=${encodeURIComponent(t)}`}
@@ -2994,14 +2994,26 @@ function v98addExisting(){const st=v94store();if(!st)return;const p=products.fin
 
 /* ===== V96: DarSMS (Sender ID) ===== */
 async function v96sendDarsms(to,message,btn,provider,quiet){provider=provider==="swala"?"swala":"darsms";if(!sbClient){toast("Hakuna mtandao.");return false}if(navigator.onLine===false){toast("Hauko mtandaoni.");return false}
- if(window.v112SmsBusy)return false;if(!message?.trim()||message.trim().length>1600){toast("Andika ujumbe usiozidi herufi 1600.");return false}if(!Array.isArray(to)||!to.length||to.length>500||to.some(n=>!v112phone(n))){toast("Kagua namba za wapokeaji; kiwango cha juu ni 500.");return false}window.v112SmsBusy=true;
+ if(window.v112SmsBusy)return false;if(!message?.trim()||message.trim().length>1600){toast("Andika ujumbe usiozidi herufi 1600.");return false}if(!Array.isArray(to)||!to.length||to.length>500||to.some(n=>!v112phone(n))){toast("Kagua namba za wapokeaji; kiwango cha juu ni 500.");return false}if(provider==="swala"&&v113tooManyCaps(message)){if(quiet||confirm(translateText("Ujumbe una herufi kubwa nyingi na SwalaSMS itaukataa kama spam. Nibadilishe ziwe herufi za kawaida kisha nitume?"))){message=v113sentenceCase(message);const ta=document.getElementById("v95BulkText");if(ta&&!quiet)ta.value=message}else return false}
+ window.v112SmsBusy=true;
  const old=btn?.textContent;const controls=[...document.querySelectorAll("#v96BulkBtn,#v104BulkSwala,#v104RemSwala,#v96RemBtn")].map(el=>({el,disabled:el.disabled}));controls.forEach(({el})=>el.disabled=true);if(btn){btn.disabled=true;btn.textContent=translateText("Inatuma…")}
  try{const {data,error}=await sbClient.functions.invoke("mpa-send-sms",{body:{to,message,provider,auto:!!quiet}});
   if(error){let m=error.message;try{const b=await error.context.clone().json();m=b.error||m}catch(e){}throw new Error(m)}
   if(data?.error)throw new Error(data.error);toast(translateText("SMS imetumwa kwa")+" "+(data?.count||to.length)+" ✓");v104setPref("smsProvider",provider);if(isRealAdmin()){smsAutomation={...smsAutomation,provider};saveCloudState().catch(()=>{})}return true}
  catch(e){if(quiet)toast(translateText("SMS haijatumwa: ")+(e.message||e));else alert(translateText("SMS haijatumwa: ")+(e.message||e));return false}
  finally{window.v112SmsBusy=false;controls.forEach(({el,disabled})=>el.disabled=disabled);if(btn){btn.disabled=false;btn.textContent=old}}}
-async function v96bulkDarsms(provider){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
+function v113tooManyCaps(t){const letters=String(t||"").match(/\p{L}/gu)||[];if(letters.length<6)return false;const up=letters.filter(c=>c!==c.toLowerCase()&&c===c.toUpperCase()).length;return up/letters.length>0.5}
+function v113sentenceCase(t){let s=String(t||"").toLowerCase().replace(/(^|[.!?:]\s*|\n\s*)(\p{L})/gu,(m,p,c)=>p+c.toUpperCase());return s.replace(/micky phone accessories/gi,MPA_SMS_SHOP).replace(/\bm-p-a\b/gi,"M-P-A")}
+function v113bodyEmpty(t){const x=String(t||"").trim().replace(/[:\s]+$/,"").toLowerCase();return !x||x===MPA_SMS_SHOP.toLowerCase()||x===MPA_SHOP_TITLE.toLowerCase()}
+async function v113checkSwala(){if(!sbClient){toast("Hakuna mtandao.");return}const btn=document.getElementById("v113SwalaCheck"),old=btn?.textContent;if(btn){btn.disabled=true;btn.textContent=translateText("Inakagua…")}
+ try{const {data,error}=await sbClient.functions.invoke("mpa-send-sms",{body:{check:true}});let r=data;if(error){let m=error.message;try{const b=await error.context.clone().json();m=b.error||m}catch(e){}throw new Error(m)}
+  if(!r||r.error)throw new Error(r?.error||translateText("Function haijajibu. Hakikisha mpa-send-sms ya V113 imewekwa (Deploy)."));if(r.key_set===undefined)throw new Error(translateText("mpa-send-sms bado ni ya zamani; weka code ya V113 kisha Deploy."));
+  const lines=[translateText("Ukaguzi wa SwalaSMS")+":","API key: "+(r.key_set?(r.key_valid?translateText("ipo na inafanya kazi ✓"):translateText("ipo")):translateText("HAIPO ✗")),translateText("Jina la mtumaji")+": "+(r.sender_id||translateText("HALIPO ✗"))];
+  if(r.balance!==undefined)lines.push(translateText("Salio la SMS")+": "+r.balance);
+  if(Array.isArray(r.sender_ids)&&r.sender_ids.length)lines.push(translateText("Majina kwenye akaunti")+": "+r.sender_ids.map(x=>x.name+" ("+x.status+(x.trial?", trial":"")+")").join(", "));
+  lines.push("",r.ok?translateText("Kila kitu kiko sawa ✓ Tatizo likibaki, ni maudhui ya ujumbe (mf. herufi kubwa nyingi)."):translateText("Matatizo")+":\n- "+(r.problems||[]).join("\n- "));alert(lines.join("\n"))}
+ catch(e){alert(translateText("Ukaguzi haukufanikiwa: ")+(e.message||e))}finally{if(btn){btn.disabled=false;btn.textContent=old}}}
+async function v96bulkDarsms(provider){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(v113bodyEmpty(t)){toast("Andika ujumbe wenyewe baada ya jina la duka.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  if(!confirm(translateText("Tuma SMS kwa wateja")+" "+list.length+"? "+translateText("Itatumia credits za")+" "+(provider==="swala"?"SwalaSMS":"DarSMS")+"."))return;
  if(await v96sendDarsms(list.map(c=>c.phone),t,document.getElementById(provider==="swala"?"v104BulkSwala":"v96BulkBtn"),provider))v94closeModal()}
 async function v96remDarsms(provider){const ph=document.getElementById("v94RemPhone").value.trim(),t=document.getElementById("v94RemText").value.trim();if(!ph){toast("Weka namba ya simu ya mteja.");return}
@@ -3032,7 +3044,7 @@ function v104saveSaleClick(){if(actionLocks.has("sale-save")){toast("Tafadhali s
 function v104pay(m){window.v104PayMethod=m==="mobile"?"mobile":"cash";v94closeModal();makeSale()}
 function v104payLabel(m){return m==="mobile"?translateText("Simu"):m==="cash"?translateText("Taslimu"):""}
 /* SMS ya shukrani deni likiisha */
-function v104thanksMessage(s){return `Habari ${s.customer||"mteja wetu"}, umemaliza kulipa deni lako la ${money(s.total||0)} kwa ${MPA_SHOP_TITLE}. Asante sana kwa uaminifu wako! Karibu tena siku nyingine kwa huduma bora. Karibu sana Micky Phone Accessories and Home Decoration. ${MPA_SHOP_PHONE}`}
+function v104thanksMessage(s){return `Habari ${s.customer||"mteja wetu"}, umemaliza kulipa deni lako la ${money(s.total||0)} kwa ${MPA_SMS_SHOP}. Asante sana kwa uaminifu wako! Karibu tena siku nyingine kwa huduma bora. Karibu sana Micky Phone Accessories and Home Decoration. ${MPA_SHOP_PHONE}`}
 function v104debtClearedSms(s){const ph=String(s?.customerPhone||"").trim();if(!ph||typeof v96sendDarsms!=="function")return;
  v96sendDarsms([ph],v104thanksMessage(s),null,v104pref("smsProvider")||"darsms",true).then(ok=>{if(ok)toast(translateText("SMS ya shukrani imetumwa kwa")+" "+(s.customer||ph)+" ✓")})}
 /* ===== Bin Card ===== */
