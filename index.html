@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V109 • Micky Phone Accessories</title>
-<meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yenye hifadhi ya offline.">
-<meta property="og:title" content="Micky Phone Accessories V109">
+<title>M-P-A V110 • Micky Phone Accessories</title>
+<meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
+<meta property="og:title" content="Micky Phone Accessories V110">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -554,7 +554,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="translations.js"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V109";
+const MPA_APP_VERSION = "V110";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -571,25 +571,9 @@ function watchForUpdate(reg){
  if(reg.waiting&&navigator.serviceWorker.controller){mpaWaitingWorker=reg.waiting;setUpdateUI("available","Toleo jipya liko tayari. Bonyeza Sakinisha sasa.");}
  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){mpaWaitingWorker=w;setUpdateUI("available","Toleo jipya liko tayari. Bonyeza Sakinisha sasa.");toast("Toleo jipya la app lipo — fungua Settings › Masasisho.");}});});
 }
-async function checkAppUpdate(){
- if(!("serviceWorker" in navigator)){setUpdateUI("error","Kifaa hiki hakiruhusu masasisho ya app.");return}
- setUpdateUI("checking","Inaangalia toleo jipya…");
- try{
-  const reg=await navigator.serviceWorker.getRegistration();
-  if(!reg){setUpdateUI("error","App haijasajiliwa bado. Funga na ufungue tena.");return}
-  await reg.update();
-  await new Promise(r=>setTimeout(r,1500));
-  if(reg.waiting){mpaWaitingWorker=reg.waiting;setUpdateUI("available","Toleo jipya liko tayari. Bonyeza Sakinisha sasa.");}
-  else if(reg.installing){setUpdateUI("checking","Inapakua toleo jipya…");watchForUpdate(reg);}
-  else setUpdateUI("ok","Unatumia toleo jipya zaidi ("+MPA_APP_VERSION+").");
- }catch(e){setUpdateUI("error","Imeshindikana kuangalia. Hakikisha una mtandao.");}
-}
-function installAppUpdate(){
- if(!mpaWaitingWorker){location.reload();return}
- setUpdateUI("checking","Inasakinisha…");
- mpaWaitingWorker.postMessage({type:"SKIP_WAITING"});
-}
-if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload();});}
+async function checkAppUpdate(){setUpdateUI("ok","Unatumia "+MPA_APP_VERSION+". Fungua tena ukurasa kupokea toleo jipya.");}
+function installAppUpdate(){location.reload();}
+
  
 
 renderAppVersion();setTimeout(()=>registerPushSubscription(),4000);
@@ -1499,7 +1483,7 @@ function showRefreshIndicator(on,pull){
 }
 async function forceRefreshApp(){
   if(pullBusy)return;
-  if(navigator.onLine===false){showRefreshIndicator(false);return;}
+  if(navigator.onLine===false){showRefreshIndicator(false);toast("Hakuna muunganisho wa mtandao. Jaribu tena ukiwa online.");return;}
   pullBusy=true;
   const activePage=document.querySelector(".page.active")?.id||"home";
   const scrollY=window.scrollY||0;
@@ -1580,31 +1564,24 @@ let mpaOfflineMode=false;
 function mpaIdb(){return new Promise((res,rej)=>{if(!("indexedDB" in window))return rej(new Error("no idb"));const r=indexedDB.open(MPA_OFFLINE_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(MPA_OFFLINE_STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function saveOfflineSnapshot(){try{if(!authProfile)return;const db=await mpaIdb();const snap={userId:String(authProfile.id),at:new Date().toISOString(),profile:authProfile,products,sales,customers,expenses,movements,notifications,stockRequests,goalTarget,monthlyGoals,storeName};await new Promise((res,rej)=>{const tx=db.transaction(MPA_OFFLINE_STORE,"readwrite");tx.objectStore(MPA_OFFLINE_STORE).put(JSON.parse(JSON.stringify(snap)),"last");tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){console.warn("offline snapshot",e)}}
 async function readOfflineSnapshot(){try{const db=await mpaIdb();return await new Promise(res=>{const r=db.transaction(MPA_OFFLINE_STORE).objectStore(MPA_OFFLINE_STORE).get("last");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);});}catch(e){return null}}
-async function openOfflineFromSnapshot(sessionUserId){
- const snap=await readOfflineSnapshot();if(!snap||String(snap.userId)!==String(sessionUserId)||!snap.profile)return false;
- authProfile=snap.profile;products=v104q(snap.products);sales=snap.sales||[];customers=snap.customers||[];expenses=snap.expenses||[];movements=snap.movements||[];notifications=snap.notifications||[];stockRequests=snap.stockRequests||[];
- if(snap.goalTarget)goalTarget=snap.goalTarget;if(snap.monthlyGoals)monthlyGoals=snap.monthlyGoals;if(snap.storeName)storeName=snap.storeName;
- mpaOfflineMode=true;sessionLoginDay=dateKey(now());document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
- render();toast("Hauko mtandaoni");return true;
-}
 // V108 handles reconnection after validating the live account and flushing the outbox.
 async function restoreDailySession(){
  if(!sbClient)return false;
  try{
   const {data,error}=await sbClient.auth.getSession();const session=data?.session;
-  if(error||!session?.user){const marker=readLoginDay();if(marker&&(navigator.onLine===false||v108ConnectionFailure(error)))return await openOfflineFromSnapshot(marker.userId);return false;}
+  if(error||!session?.user)return false;
   if(!validLoginDay(readLoginDay(),session.user.id)){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
-  if(navigator.onLine===false)return await openOfflineFromSnapshot(session.user.id);
-  let actual;try{actual=await sbClient.auth.getUser();}catch(e){return await openOfflineFromSnapshot(session.user.id);}
-  if(actual.error&&v108ConnectionFailure(actual.error))return await openOfflineFromSnapshot(session.user.id);
+  if(navigator.onLine===false)return false;
+  let actual;try{actual=await sbClient.auth.getUser();}catch(e){return false;}
+  if(actual.error&&v108ConnectionFailure(actual.error))return false;
   if(actual.error||!actual.data?.user)return false;
   mpaOfflineMode=false;
-  const result=await sbClient.from('profiles').select('*').eq('id',actual.data.user.id).maybeSingle();if(result.error&&v108ConnectionFailure(result.error))return await openOfflineFromSnapshot(session.user.id);if(result.error||!result.data||result.data.active===false||actual.data.user.user_metadata?.active===false){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
+  const result=await sbClient.from('profiles').select('*').eq('id',actual.data.user.id).maybeSingle();if(result.error&&v108ConnectionFailure(result.error))return false;if(result.error||!result.data||result.data.active===false||actual.data.user.user_metadata?.active===false){await sbClient.auth.signOut({scope:'local'});clearLoginDay();return false;}
   const profile=result.data;if(!['admin','user'].includes(profile.role))return false;
   authProfile={...profile,id:actual.data.user.id,username:profile.username||actual.data.user.email?.split('@')[0],permissions:profile.role==='admin'?['all']:flattenPermissions(profile.permissions),active:true};
   sessionLoginDay=dateKey(now());document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
   render();mpaInitialSync();return true;
- }catch(e){const marker=readLoginDay();if(marker&&v108ConnectionFailure(e))return await openOfflineFromSnapshot(marker.userId);return false;}
+ }catch(e){return false;}
 }
 async function logout(){clearLoginDay();sessionLoginDay=null;if(sbClient){try{await sbClient.auth.signOut()}catch(e){}}authProfile=null;location.reload()}
 
@@ -1651,7 +1628,7 @@ function previewImage(e){
 }
 const actionLocks=new Set();
 async function runOnce(key,fn){
- if((navigator.onLine===false||mpaOfflineMode)&&!["sale-save","extra-sale","expense-save","debt-pay"].includes(key)){toast("Hauko mtandaoni. Unganisha mtandao kuhifadhi.");return {ok:false,offline:true};}
+ if(navigator.onLine===false){toast("Hauko mtandaoni. Unganisha mtandao kuhifadhi.");return {ok:false,offline:true};}
  if(actionLocks.has(key)){toast("Tafadhali subiri, kitendo hiki bado kinahifadhiwa.");return {ok:false,busy:true};}
  actionLocks.add(key);
  try{return await fn();}finally{actionLocks.delete(key);}
@@ -1970,17 +1947,10 @@ async function makeSale(){
   const oldQty=new Map();const oldMovements=[...movements];
   items.forEach(x=>{const p=products.find(y=>y.id===x.productId);oldQty.set(p.id,p.qty);p.qty=Math.max(0,Number(p.qty||0)-Number(x.qty||0));movements.unshift({id:crypto.randomUUID(),productId:p.id,type:"sale",qty:x.qty,user:currentUser(),note:"Mauzo",date:v109BusinessInstant(saleDate)})});
   const order={id:crypto.randomUUID(),items,productId:items[0].productId,product:items[0].product,qty:items[0].qty,price:items[0].price,discount,total,subtotal,profit,customer,recordedAt,businessDate:saleDate,date:v109BusinessInstant(saleDate),user:currentUser(),paid:salePaid,note,customerPhone,amountPaid:salePaid?total:0,initialAmountPaid:salePaid?total:0,creditSale:!salePaid,debt:salePaid?0:total,payments:[],paymentMethod:salePaid?(window.v104PayMethod||"cash"):""};order.branchId=activeBranch||"";
-  let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;toast("Hifadhi ya kifaa imeshindikana; mauzo hayajahifadhiwa.");return {ok:false,error:e};}
+  let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;toast("Mauzo hayajahifadhiwa; jaribu tena ukiwa online.");return {ok:false,error:e};}
   if(!saleSync.ok){
-   // Dedicated sales table ikigoma, usifute mauzo yaliyofanyika. Yahifadhi kwenye Supabase app-state
-   // kama pendingSync na yatumwe tena moja kwa moja sync ikipatikana.
-   order.pendingSync=true;
-   sales.unshift(order);
-   showSavedSale(order);
-   notify(salePaid?"Mauzo yamelipwa":"Mauzo yamewekwa deni",customer+" • "+money(total),"sales",order.id);
-   const e=saleSync.error||{};const code=e.code?String(e.code):"ERR";const msg=e.message?String(e.message):String(e);
-   toast("Imehifadhiwa kwenye kifaa; inasubiri kutumwa.");void v108Flush();
-   return {ok:true,pendingSync:true,error:e};
+   for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;
+   toast("Mauzo hayajathibitishwa. "+v109ProblemText(saleSync.error));return {ok:false,error:saleSync.error};
   }
   order.pendingSync=false;
   sales.unshift(order);
@@ -2221,7 +2191,7 @@ async function saveExpenseRecord(){
  return runOnce("expense-save",async()=>{
   const name=document.getElementById("expenseName").value.trim(),amount=parseMoney(document.getElementById("expenseAmountModal").value),category=document.getElementById("expenseCategory").value||"Nyingine",date=document.getElementById("expenseDate").value||dateKey(now()),note=document.getElementById("expenseNote").value.trim();
   if(!name||!amount){toast("Jaza aina ya matumizi na kiasi.");return {ok:false}}
-  const item={id:crypto.randomUUID(),name,category,amount,date:new Date(date+"T12:00:00").toISOString(),recordedAt:now().toISOString(),user:currentUser(),note};expenses.unshift(item);
+  const item={id:crypto.randomUUID(),name,category,amount,date:v109BusinessInstant(date),recordedAt:now().toISOString(),user:currentUser(),note};expenses.unshift(item);
   const state=await saveAll({renderNow:false});
   if(!state.ok){expenses=expenses.filter(x=>x.id!==item.id);return state}
   closeModal("expenseModal");notify("Matumizi yamehifadhiwa",name+" • "+money(amount),"expenses",item.id);toast("Matumizi yamehifadhiwa Supabase ✓");render();return {ok:true};
@@ -2741,7 +2711,7 @@ window.addEventListener("load",async()=>{
  applyLanguage();setLogin("user");
  document.getElementById("login").style.display="flex";
  document.getElementById("app").style.display="none";
- if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js").then(r=>{watchForUpdate(r);r.update().catch(()=>{});}).catch(()=>{});renderAppVersion();
+ if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(regs=>Promise.all(regs.filter(r=>[r.active,r.waiting,r.installing].some(w=>w&&new URL(w.scriptURL).pathname.endsWith("/service-worker.js"))).map(r=>r.update().catch(()=>{})))).then(()=>navigator.serviceWorker.register("./messaging-worker.js")).catch(()=>{});}renderAppVersion();
  setupMoneyInput("pBuy"); setupMoneyInput("pPrice"); setupMoneyInput("discount");
  clearProductForm();
  wrapPriceInput("pBuy"); wrapPriceInput("pPrice"); wrapPriceInput("salePrice");
@@ -3140,9 +3110,9 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
  if(!title){toast(translateText("Andika aina ya mauzo."));return}if(!(price>0)){toast(translateText("Weka bei sahihi."));return}
  await runOnce("extra-sale",async()=>{const b=document.getElementById("v107ExtraSave");if(b){b.disabled=true;b.textContent=translateText("Inahifadhi...")}
   const order=v107buildExtraSale(title,price,currentUser(),"cash",now().toISOString());order.branchId=activeBranch||"";
-  const r=await syncSaleToSupabase(order);if(!r.ok)order.pendingSync=true;sales.unshift(order);sales=newestSales(sales);
-  v94closeModal();showSavedSale(order);void v108Flush();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
-  toast(r.ok?translateText("Mauzo ya ziada yamehifadhiwa ✓"):translateText("Imehifadhiwa kwenye kifaa; inasubiri kutumwa."));scheduleRender();});
+  const r=await syncSaleToSupabase(order);if(!r.ok){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}toast("Mauzo ya ziada hayajathibitishwa. "+v109ProblemText(r.error));return {ok:false};}sales.unshift(order);sales=newestSales(sales);
+  v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
+  toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="offline-sync.js"></script></body>
+</script><script src="online-support.js"></script></body>
 </html>
