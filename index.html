@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V113 • Micky Phone Accessories</title>
+<title>M-P-A V114 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
-<meta property="og:title" content="Micky Phone Accessories V113">
+<meta property="og:title" content="Micky Phone Accessories V114">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -114,7 +114,7 @@ html[lang="en"] .sale-history-item:after{content:"View details  ›"}
  .receipt-actions{display:none!important}.receipt-sheet{padding:0;max-width:none}.receipt-table thead{display:table-header-group}.receipt-table tr,.receipt-head,.receipt-total,.receipt-foot{break-inside:avoid}.receipt-table{font-size:12px}
 }
 
-.v108-status{position:relative;background:#fff4e5;color:#7b3800;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border-bottom:1px solid #f5c27a}.v108-status[hidden]{display:none}body:has(.v108-status:not([hidden])) .notice{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}.v108-status span{flex:1;min-width:180px}.v108-status button{border:1px solid currentColor;background:transparent;color:inherit;padding:6px 10px;border-radius:6px}
+.v114-date-notice{margin-top:8px;padding:9px 12px;border-radius:10px;background:#fff4e5;color:#7b3800;font-weight:700;font-size:13px}.v108-status{position:relative;background:#fff4e5;color:#7b3800;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border-bottom:1px solid #f5c27a}.v108-status[hidden]{display:none}body:has(.v108-status:not([hidden])) .notice{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}.v108-status span{flex:1;min-width:180px}.v108-status button{border:1px solid currentColor;background:transparent;color:inherit;padding:6px 10px;border-radius:6px}
 </style>
 <script src="vendor/html2canvas.min.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -261,7 +261,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
     <div id="saleEntryView" class="sale-entry-screen hidden">
       <div class="sale-entry-head"><button class="sale-back" onclick="closeSaleEntry()">‹</button><h2>Uza bidhaa</h2><span class="sale-camera">◼</span></div>
       <div class="field"><label id="saleCustomerTitle">Mteja (Sio lazima)</label><button class="sale-customer-field" onclick="focusSaleCustomer()"><span data-runtime-copy id="saleCustomerLabel">Rekodi mteja uliemuuzia</span><b>›</b></button><form id="saleCustomerBox" class="hidden" onsubmit="return false" autocomplete="on"><div style="display:flex;gap:8px;align-items:center"><input id="saleCustomer" class="sale-customer-input" style="flex:1" placeholder="Jina la mteja" autocomplete="name"><button type="button" class="btn small" id="saleContactBtn" aria-label="Chagua kutoka contacts" title="Chagua kutoka contacts" onclick="pickSaleContact()">📇</button></div><input id="saleCustomerPhone" class="sale-customer-input" style="margin-top:8px" type="tel" inputmode="tel" autocomplete="tel" placeholder="Namba ya simu ya mteja (07...)"><small id="saleCustomerHint" class="muted hidden">Jina na namba ya simu vinahitajika kwa mauzo ambayo hayajalipwa.</small><input id="saleContactFile" type="file" accept=".vcf,text/vcard,text/x-vcard" class="hidden" onchange="importSaleContactFile(this)"><div id="saleContactHelp" class="hidden" style="margin-top:8px;padding:10px;border-radius:12px;background:#f2f6ff;font-size:13px;line-height:1.45"><b>Chagua mteja kutoka contacts</b><div id="saleContactHelpText" style="margin-top:4px"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" onclick="startSaleAutofill()">Andika jina (AutoFill)</button><button type="button" class="btn small" onclick="document.getElementById('saleContactFile').click()">Fungua faili la contact (.vcf)</button></div></div></form></div>
-      <div class="field"><label>Terehe ya mauzo</label><input id="saleDate" class="sale-date-input" type="date"></div>
+      <div class="field"><label>Terehe ya mauzo</label><input id="saleDate" class="sale-date-input" type="date" onchange="v114SaleDateNotice()" oninput="v114SaleDateNotice()"><div id="saleDateNotice" class="v114-date-notice hidden"></div></div>
       <div class="sale-section-label">Bidhaa za Oda</div>
       <div id="saleCart" class="sale-cart"></div>
       <button class="sale-product-picker-btn" onclick="openSaleProductPicker()">Chagua bidhaa au huduma ulizouza</button>
@@ -551,10 +551,10 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=112"></script>
+<script src="translations.js?v=114"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V113";
+const MPA_APP_VERSION = "V114";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -985,11 +985,14 @@ async function syncSalesFromSupabase({silent=false,preloadedSales,businessDay,fu
   const got=new Set(rs.map(x=>String(x.id)));
   if(deltaCursor||businessDay)reused=sales.filter(x=>!got.has(String(x.supabaseId||x.id))&&!x.pendingSync);
   const ids=rs.map(x=>x.id).filter(Boolean);let remoteItems=[];
-  for(let i=0;i<ids.length;i+=100){const chunk=ids.slice(i,i+100);for(let from=0;from<100000;from+=v111PageSize){
+  // V114: item groups are read four at a time instead of one after another.
+  const itemChunks=[];for(let i=0;i<ids.length;i+=100)itemChunks.push(ids.slice(i,i+100));
+  const readItemChunk=async chunk=>{const out=[];for(let from=0;from<100000;from+=v111PageSize){
    const r=await sbClient.from('sale_items').select('id,sale_id,product_id,quantity,unit_price,buy_price,total').in('sale_id',chunk).order('id',{ascending:true}).range(from,from+v111PageSize-1);
-   if(r.error)throw r.error;remoteItems.push(...(r.data||[]));if(!r.data||r.data.length<v111PageSize)break;
+   if(r.error)throw r.error;out.push(...(r.data||[]));if(!r.data||r.data.length<v111PageSize)break;
    if(from+v111PageSize>=100000)throw new Error('Bidhaa za mauzo hazijasomwa zote.');
-  }}
+  }return out;};
+  for(let i=0;i<itemChunks.length;i+=4){const parts=await Promise.all(itemChunks.slice(i,i+4).map(readItemChunk));for(const part of parts)remoteItems.push(...part);}
   const bySale={}; remoteItems.forEach(i=>(bySale[i.sale_id]??=[]).push(i));
   const prodBySb=new Map([...snapshotProducts,...products].map(p=>[String(p.supabaseId||p.id),p]));
   const remoteMapped=rs.map(r=>{
@@ -1477,9 +1480,11 @@ async function refreshBusinessData(){
  const statePromise=loadCloudState({preserveSales:true});
  const productPromise=syncProductsReliable({silent:true,sessionReady:true});
  productPromise.then(()=>{try{scheduleRender()}catch(e){}},()=>{});
+ // V114: with products already on the device, sales are read at the same time instead of waiting.
+ const salesEarly=products.length?syncSalesFromSupabase({silent:true}):null;
  const [stateResult,productResult]=await Promise.all([statePromise,productPromise]);
  // Mapping uses current product/customer snapshot and never changes a draft order.
- const salesResult=await syncSalesFromSupabase({silent:true});
+ const salesResult=salesEarly?await salesEarly:await syncSalesFromSupabase({silent:true});
  if(productResult?.ok&&salesResult?.ok&&typeof saveOfflineSnapshot==="function")saveOfflineSnapshot();
  return {stateResult,productResult,salesResult};
 }
@@ -1504,7 +1509,7 @@ async function forceRefreshApp(){
   const v104spin=setTimeout(()=>showRefreshIndicator(false),7000);
   let stateResult={ok:false},productResult={ok:false},salesResult={ok:false};
   try{
-    await v111ReconcileIds();({stateResult,productResult,salesResult}=await refreshBusinessData());
+    ({stateResult,productResult,salesResult}=await refreshBusinessData());v114BackgroundReconcile();
     refreshCurrentPage();
     document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
     document.getElementById(activePage)?.classList.add("active");
@@ -1881,11 +1886,16 @@ function updateSaleProducts(){
 }
 function updateSalePrice(){const p=products.find(x=>x.id===Number(document.getElementById("saleProduct")?.value));if(document.getElementById("salePrice"))document.getElementById("salePrice").value=p?Number(p.price).toLocaleString("en-US"):"";calculateSaleOrder()}
 function calculateSale(){calculateSaleOrder()}
+// V114: a sale recorded while viewing a past day keeps that day unless the seller changes it.
+function v114DefaultSaleDay(){const today=dateKey(now()),day=document.getElementById("saleDate")?.value||document.getElementById("salesDay")?.value||"";return v109ValidBusinessDay(day)?day:today}
+function v114PrepareSaleDate(){const el=document.getElementById("saleDate");if(!el)return;const today=dateKey(now()),hist=document.getElementById("salesDay")?.value||"";el.max=today;el.value=(salesDayUserSelected&&v109ValidBusinessDay(hist))?hist:today;v114SaleDateNotice()}
+function v114SaleDateNotice(){const el=document.getElementById("saleDate"),box=document.getElementById("saleDateNotice");if(!el||!box)return;const day=el.value,today=dateKey(now());if(day&&day!==today&&v109ValidBusinessDay(day)){box.textContent=translateText("Mauzo haya yatahifadhiwa tarehe")+" "+day;box.classList.remove("hidden")}else box.classList.add("hidden")}
+function v114DatedExtraSale(order,day,today){if(day&&day!==today){order.businessDate=day;order.date=v109BusinessInstant(day)}else order.businessDate=today;return order}
 function openSaleEntry(){
  if(!can("sell")){toast("Huna ruhusa ya kuuza.");return}
  saleCart=[];salePaid=true;
  document.getElementById("salesHistoryView").classList.add("hidden");document.getElementById("saleEntryView").classList.remove("hidden");
- document.getElementById("saleDate").value=dateKey(now());document.getElementById("saleCustomer").value="";document.getElementById("saleCustomerPhone").value="";document.getElementById("saleCustomerBox").classList.add("hidden");document.getElementById("saleCustomerLabel").textContent=translateText("Rekodi mteja uliemuuzia");
+ v114PrepareSaleDate();document.getElementById("saleCustomer").value="";document.getElementById("saleCustomerPhone").value="";document.getElementById("saleCustomerBox").classList.add("hidden");document.getElementById("saleCustomerLabel").textContent=translateText("Rekodi mteja uliemuuzia");
  document.getElementById("saleDiscount").value=0;document.getElementById("saleNote").value="";document.getElementById("saleNote").classList.add("hidden");document.getElementById("saleProductPicker").classList.add("hidden");document.getElementById("saleProductSearch").value="";setSalePayment(true);renderSaleCart();renderSalePicker();window.scrollTo(0,0);
 }
 function closeSaleEntry(){document.getElementById("saleEntryView").classList.add("hidden");document.getElementById("salesHistoryView").classList.remove("hidden");renderSalesHistory();window.scrollTo(0,0)}
@@ -2194,7 +2204,9 @@ async function addExpense(){
 
 let expenseTab="all";
 function setExpenseTab(t){expenseTab=t;document.getElementById("expenseTabAll").classList.toggle("active",t==='all');document.getElementById("expenseTabGroups").classList.toggle("active",t==='groups');document.getElementById("expenseAllView").classList.toggle("hidden",t!=='all');document.getElementById("expenseGroupsView").classList.toggle("hidden",t!=='groups');renderExpensePage()}
-function openExpenseModal(){if(!can("manage_expenses")){toast("Huna ruhusa ya kuongeza matumizi.");return}document.getElementById("expenseDate").value=dateKey(now());document.getElementById("expenseName").value="";document.getElementById("expenseAmountModal").value="";document.getElementById("expenseCategory").value="";document.getElementById("expenseNote").value="";document.getElementById("expenseModal").classList.add("show")}
+// V114: an expense recorded while viewing a past day keeps that day unless changed.
+function v114PrepareExpenseDate(){const el=document.getElementById("expenseDate");if(!el)return;const today=dateKey(now()),view=document.getElementById("expenseDay")?.value||"";el.max=today;el.value=(expenseDayUserSelected&&v109ValidBusinessDay(view))?view:today}
+function openExpenseModal(){if(!can("manage_expenses")){toast("Huna ruhusa ya kuongeza matumizi.");return}v114PrepareExpenseDate();document.getElementById("expenseName").value="";document.getElementById("expenseAmountModal").value="";document.getElementById("expenseCategory").value="";document.getElementById("expenseNote").value="";document.getElementById("expenseModal").classList.add("show")}
 async function saveExpenseRecord(){
  return runOnce("expense-save",async()=>{
   const name=document.getElementById("expenseName").value.trim(),amount=parseMoney(document.getElementById("expenseAmountModal").value),category=document.getElementById("expenseCategory").value||"Nyingine",date=document.getElementById("expenseDate").value||dateKey(now()),note=document.getElementById("expenseNote").value.trim();
@@ -3131,7 +3143,7 @@ async function v106runAutoSms(){
 
 /* ===== V107 Mauzo ya ziada (huduma / ufundi) — yote ni faida ===== */
 function v107openExtraSale(){if(!can("sell")){toast("Huna ruhusa ya kuuza.");return}
- v94modal(`<h3 style="margin:0 0 4px">${translateText("Mauzo ya Ziada")}</h3><p class="muted" style="margin:0 0 12px">${translateText("Mf. kutengeneza simu au huduma nyingine. Kiasi chote kinahesabiwa kama faida.")}</p><label>${translateText("Aina ya mauzo")}</label><input id="v107ExtraTitle" class="sale-input" type="text" placeholder="${translateText("Mf. Kutengeneza simu")}"><label style="margin-top:10px;display:block">${translateText("Bei")}</label><input id="v107ExtraPrice" class="sale-input" type="text" inputmode="numeric" data-money="1" placeholder="0"><div class="two" style="margin-top:14px"><button class="btn" onclick="v94closeModal()">${translateText("Ghairi")}</button><button id="v107ExtraSave" class="btn green" style="font-weight:900" onclick="v107saveExtraSale()">${translateText("Hifadhi")}</button></div>`);
+ v94modal(`<h3 style="margin:0 0 4px">${translateText("Mauzo ya Ziada")}</h3><p class="muted" style="margin:0 0 12px">${translateText("Mf. kutengeneza simu au huduma nyingine. Kiasi chote kinahesabiwa kama faida.")}</p><label>${translateText("Aina ya mauzo")}</label><input id="v107ExtraTitle" class="sale-input" type="text" placeholder="${translateText("Mf. Kutengeneza simu")}"><label style="margin-top:10px;display:block">${translateText("Bei")}</label><input id="v107ExtraPrice" class="sale-input" type="text" inputmode="numeric" data-money="1" placeholder="0"><label style="margin-top:10px;display:block">${translateText("Terehe ya mauzo")}</label><input id="v107ExtraDate" class="sale-input" type="date" value="${v114DefaultSaleDay()}" max="${dateKey(now())}"><div class="two" style="margin-top:14px"><button class="btn" onclick="v94closeModal()">${translateText("Ghairi")}</button><button id="v107ExtraSave" class="btn green" style="font-weight:900" onclick="v107saveExtraSale()">${translateText("Hifadhi")}</button></div>`);
  setTimeout(()=>document.getElementById("v107ExtraTitle")?.focus(),50)}
 function v107parseMoney(v){return Number(String(v||"").replace(/[^0-9.]/g,""))||0}
 function v107buildExtraSale(title,price,user,method,nowIso){return {id:crypto.randomUUID(),items:[],extra:true,product:title,qty:1,price,discount:0,total:price,subtotal:price,profit:price,customer:"Mteja",recordedAt:nowIso,date:nowIso,user,paid:true,note:"",customerPhone:"",amountPaid:price,initialAmountPaid:price,creditSale:false,debt:0,payments:[],paymentMethod:method||"cash"}}
@@ -3139,10 +3151,11 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
  const title=String(document.getElementById("v107ExtraTitle")?.value||"").trim(),price=v107parseMoney(document.getElementById("v107ExtraPrice")?.value);
  if(!title){toast(translateText("Andika aina ya mauzo."));return}if(!(price>0)){toast(translateText("Weka bei sahihi."));return}
  await runOnce("extra-sale",async()=>{const b=document.getElementById("v107ExtraSave");if(b){b.disabled=true;b.textContent=translateText("Inahifadhi...")}
-  const order=v107buildExtraSale(title,price,currentUser(),"cash",now().toISOString());order.branchId=activeBranch||"";
+  const extraDay=document.getElementById("v107ExtraDate")?.value||dateKey(now());if(!v109ValidBusinessDay(extraDay)){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}toast("Chagua tarehe sahihi ya mauzo, si siku ya baadaye.");return {ok:false};}
+  const order=v114DatedExtraSale(v107buildExtraSale(title,price,currentUser(),"cash",now().toISOString()),extraDay,dateKey(now()));order.branchId=activeBranch||"";
   const r=await syncSaleToSupabase(order);if(!r.ok){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}toast("Mauzo ya ziada hayajathibitishwa. "+v109ProblemText(r.error));return {ok:false};}sales.unshift(order);sales=newestSales(sales);
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=112"></script></body>
+</script><script src="online-support.js?v=114"></script></body>
 </html>

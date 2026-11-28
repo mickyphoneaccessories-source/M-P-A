@@ -96,3 +96,5 @@ Object.assign(MPA_TRANSLATIONS,{
 "Rekodi haijakubaliwa; kagua kosa kabla ya kujaribu tena.":"Record rejected; review the error before retrying.",
 "Kagua mtandao au ingia tena.":"Check connection or sign in again."
 });
+
+Object.assign(MPA_TRANSLATIONS, {"Mauzo haya yatahifadhiwa tarehe": "This sale will be saved on", "Nakala imepakuliwa.": "Backup downloaded.", "Rekodi kama mauzo": "Record as sales", "Mauzo yaliyorekodiwa:": "Sales recorded:", "Yaliyokwishaingia (hayakurudiwa):": "Already recorded (not repeated):", "Tarehe ya rekodi hii haieleweki.": "This record has no valid date.", "Rekodi hii haina bidhaa.": "This record has no products."});
