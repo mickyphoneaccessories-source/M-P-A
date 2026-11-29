@@ -6,13 +6,19 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V114 • Micky Phone Accessories</title>
+<title>M-P-A V116 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
-<meta property="og:title" content="Micky Phone Accessories V114">
+<meta property="og:title" content="Micky Phone Accessories V116">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <style>
+.field .v116-price-toggle{display:flex;justify-content:flex-start;gap:14px;align-items:center;min-height:44px}
+.field .v116-price-toggle input{appearance:none;position:relative;width:48px;height:28px;flex:none;padding:0;border-radius:28px;background:var(--line);border:1px solid var(--muted);cursor:pointer}
+.field .v116-price-toggle input:checked{background:var(--blue);border-color:var(--blue)}
+.field .v116-price-toggle input::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:var(--card)}
+.field .v116-price-toggle input:checked::before{left:23px}
+.field .v116-price-toggle input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 *{box-sizing:border-box}
 :root{--blue:#2450ff;--blue2:#1741e8;--gold:#ffd21a;--bg:#f6f7f9;--card:#fff;--ink:#17191d;--muted:#737780;--line:#e5e7eb;--green:#19a463;--red:#e83d50;--orange:#f59e0b}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:calc(16px * var(--fontScale,1))}
@@ -260,6 +266,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 
     <div id="saleEntryView" class="sale-entry-screen hidden">
       <div class="sale-entry-head"><button class="sale-back" onclick="closeSaleEntry()">‹</button><h2>Uza bidhaa</h2><span class="sale-camera">◼</span></div>
+      <div class="field"><label>Aina ya bei</label><label class="v116-price-toggle" for="saleWholesaleSwitch"><span>Rejareja</span><input id="saleWholesaleSwitch" type="checkbox" role="switch" aria-label="Bei ya jumla" onchange="v116SetSalePriceMode(this.checked)"><span>Bei ya jumla</span></label></div>
       <div class="field"><label id="saleCustomerTitle">Mteja (Sio lazima)</label><button class="sale-customer-field" onclick="focusSaleCustomer()"><span data-runtime-copy id="saleCustomerLabel">Rekodi mteja uliemuuzia</span><b>›</b></button><form id="saleCustomerBox" class="hidden" onsubmit="return false" autocomplete="on"><div style="display:flex;gap:8px;align-items:center"><input id="saleCustomer" class="sale-customer-input" style="flex:1" placeholder="Jina la mteja" autocomplete="name"><button type="button" class="btn small" id="saleContactBtn" aria-label="Chagua kutoka contacts" title="Chagua kutoka contacts" onclick="pickSaleContact()">📇</button></div><input id="saleCustomerPhone" class="sale-customer-input" style="margin-top:8px" type="tel" inputmode="tel" autocomplete="tel" placeholder="Namba ya simu ya mteja (07...)"><small id="saleCustomerHint" class="muted hidden">Jina na namba ya simu vinahitajika kwa mauzo ambayo hayajalipwa.</small><input id="saleContactFile" type="file" accept=".vcf,text/vcard,text/x-vcard" class="hidden" onchange="importSaleContactFile(this)"><div id="saleContactHelp" class="hidden" style="margin-top:8px;padding:10px;border-radius:12px;background:#f2f6ff;font-size:13px;line-height:1.45"><b>Chagua mteja kutoka contacts</b><div id="saleContactHelpText" style="margin-top:4px"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" onclick="startSaleAutofill()">Andika jina (AutoFill)</button><button type="button" class="btn small" onclick="document.getElementById('saleContactFile').click()">Fungua faili la contact (.vcf)</button></div></div></form></div>
       <div class="field"><label>Terehe ya mauzo</label><input id="saleDate" class="sale-date-input" type="date" onchange="v114SaleDateNotice()" oninput="v114SaleDateNotice()"><div id="saleDateNotice" class="v114-date-notice hidden"></div></div>
       <div class="sale-section-label">Bidhaa za Oda</div>
@@ -489,7 +496,8 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
   <div class="field"><label>Picha ya bidhaa</label><input id="pImage" type="file" accept="image/*" onchange="previewImage(event)"></div>
   <div class="field"><label>Jina la bidhaa</label><input id="pName" placeholder="Mfano Charger Fast"></div>
   <div class="field"><label>Kategoria</label><input id="pCategory" placeholder="Mfano Charger"></div>
-  <div class="three"><div class="field"><label>Bei ya kununua (TZS)</label><input id="pBuy" type="text" inputmode="numeric" placeholder="15,000"></div><div class="field"><label>Bei ya kuuza (TZS)</label><input id="pPrice" type="text" inputmode="numeric" placeholder="20,000"></div><div class="field"><label>Idadi</label><input id="pQty" type="number" inputmode="numeric" min="0" value="" placeholder="0"></div></div>
+  <div class="three"><div class="field"><label>Bei ya kununua (TZS)</label><input id="pBuy" data-money="1" type="text" inputmode="numeric" placeholder="15,000"></div><div class="field"><label>Bei ya rejareja (TZS)</label><input id="pPrice" data-money="1" type="text" inputmode="numeric" placeholder="20,000"></div><div class="field"><label>Idadi</label><input id="pQty" type="number" inputmode="numeric" min="0" value="" placeholder="0"></div></div>
+  <div class="field"><label for="pWholesale">Bei ya jumla (TZS)</label><input id="pWholesale" type="text" inputmode="numeric" data-money="1" placeholder="18,000"></div>
   <button class="btn blue" style="width:100%" onclick="addProduct()">Hifadhi Bidhaa</button>
   <div id="editStockSection" style="display:none;margin-top:16px;border-top:1px dashed #ddd;padding-top:14px">
   <b>Stock</b>
@@ -551,10 +559,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=114"></script>
+<script src="translations.js?v=116"></script>
+<script src="wholesale.js?v=116"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V114";
+const MPA_APP_VERSION = "V116";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -678,7 +687,7 @@ function can(p){let u=currentUserObj();return u.role==="admin"||u.permissions.in
 async function supabaseProductRow(p){
  const supabaseId=p.supabaseId||p.id||crypto.randomUUID();
  p.supabaseId=supabaseId;
- return {id:supabaseId,name:String(p.name||''),sku:null,category:String(p.category||''),image_url:String(p.image||''),buy_price:Number(p.buy||0),sell_price:Number(p.price||0),stock_qty:Math.max(0,Number(p.qty||0)),min_stock:Number(p.minStock||0),branch_id:null,active:true,updated_at:now().toISOString()};
+ return {id:supabaseId,name:String(p.name||''),sku:null,category:String(p.category||''),image_url:String(p.image||''),buy_price:Number(p.buy||0),sell_price:Number(p.price||0),...(v111Schema.wholesale!==false||p.wholesalePrice!=null?{wholesale_price:v116WholesaleValue(p.wholesalePrice)}:{}),stock_qty:Math.max(0,Number(p.qty||0)),min_stock:Number(p.minStock||0),branch_id:null,active:true,updated_at:now().toISOString()};
 }
 async function syncProductToSupabase(p){
  if(!sbClient||!authProfile)return {ok:false,skipped:true,error:new Error('Supabase session haipo')};
@@ -690,8 +699,8 @@ async function syncProductToSupabase(p){
   return {ok:true,data:row};
  }catch(e){
   if(e?.code==='MPA_TIMEOUT'||e?.name==='AbortError'||/fetch|network|timeout|abort/i.test(String(e?.message||''))){
-   try{const check=await sbClient.from('products').select('id,name,stock_qty,sell_price,buy_price,category,image_url').eq('id',p.supabaseId||p.id).maybeSingle();const r=check.data;
-    if(!check.error&&r&&r.name===p.name&&Number(r.stock_qty)===Number(p.qty)&&Number(r.sell_price)===Number(p.price)&&Number(r.buy_price)===Number(p.buy)&&String(r.category||'')===String(p.category||'')&&String(r.image_url||'')===String(p.image||''))return {ok:true,verified:true};
+   try{const check=await sbClient.from('products').select('id,name,stock_qty,sell_price,buy_price,category,image_url'+(v111Schema.wholesale!==false?',wholesale_price':'')).eq('id',p.supabaseId||p.id).maybeSingle();const r=check.data;
+    if(!check.error&&r&&r.name===p.name&&Number(r.stock_qty)===Number(p.qty)&&Number(r.sell_price)===Number(p.price)&&Number(r.buy_price)===Number(p.buy)&&String(r.category||'')===String(p.category||'')&&String(r.image_url||'')===String(p.image||'')&&v116WholesaleValue(r.wholesale_price)===v116WholesaleValue(p.wholesalePrice))return {ok:true,verified:true};
     if(check.error)return {ok:false,unknown:true,error:e};
     return {ok:false,unknown:false,error:e};
    }catch(_){return {ok:false,unknown:true,error:e};}
@@ -699,7 +708,7 @@ async function syncProductToSupabase(p){
   return {ok:false,error:e};
  }
 }
-function applyRemoteProduct(row){return {id:row.id,supabaseId:row.id,name:row.name||'',category:row.category||'',code:'',buy:Number(row.buy_price||0),price:Number(row.sell_price||0),qty:Math.max(0,Number(row.stock_qty||0)),minStock:Number(row.min_stock||0),image:row.image_url||'',createdAt:row.created_at||now().toISOString(),updatedAt:row.updated_at||row.created_at||now().toISOString()};}
+function applyRemoteProduct(row){return {id:row.id,supabaseId:row.id,name:row.name||'',category:row.category||'',code:'',buy:Number(row.buy_price||0),price:Number(row.sell_price||0),wholesalePrice:v116WholesaleValue(row.wholesale_price),qty:Math.max(0,Number(row.stock_qty||0)),minStock:Number(row.min_stock||0),image:row.image_url||'',createdAt:row.created_at||now().toISOString(),updatedAt:row.updated_at||row.created_at||now().toISOString()};}
 
 // V67: Hakikisha token ya kuingia ni hai kabla ya kusoma bidhaa. Baada ya refresh ya ukurasa
 // token iliyokwisha muda ilifanya Supabase isome kama mgeni (RLS → bidhaa chache/0).
@@ -728,7 +737,7 @@ async function syncProductsFromSupabase({silent=false}={}){
   // V61: read the visible row count under the same authenticated/RLS context.
   // This helps distinguish incomplete pagination from rows hidden by RLS.
   let expectedRemoteCount=null;
-  const productColumns='id,name,category,buy_price,sell_price,stock_qty,min_stock,active,created_at'+(v111Schema.products?',updated_at':'');
+  const productColumns='id,name,category,buy_price,sell_price,stock_qty,min_stock,active,created_at'+(v111Schema.wholesale!==false?',wholesale_price':'')+(v111Schema.products?',updated_at':'');
   // Keep each query small and avoid COUNT(*) on every page: exact counts can time out
   // on large/RLS-filtered tables. Stable primary-key ordering makes range pages repeatable.
   const seenRemoteIds=new Set();
@@ -841,6 +850,7 @@ async function syncProductsFromSupabase({silent=false}={}){
   if(!silent)toast('Bidhaa zimesawazishwa na Supabase ✓');
   return {ok:true,count:products.length,remoteCount:expectedRemoteCount??rows.length};
  }catch(e){
+  if(v111Schema.wholesale!==false&&v111MissingColumn(e,'wholesale_price')){v111Schema.wholesale=false;delete v108Cursors.products;return syncProductsFromSupabase({silent});}
   if(v111Schema.products&&v111MissingColumn(e,'updated_at')){v111Schema.products=false;delete v108Cursors.products;return syncProductsFromSupabase({silent});}
   console.error('Supabase products load failed; product list may still be stale:',e);
   // Keep the Supabase app-state copy visible; never blank the Products page because a refresh failed.
@@ -985,7 +995,7 @@ async function syncSalesFromSupabase({silent=false,preloadedSales,businessDay,fu
   const got=new Set(rs.map(x=>String(x.id)));
   if(deltaCursor||businessDay)reused=sales.filter(x=>!got.has(String(x.supabaseId||x.id))&&!x.pendingSync);
   const ids=rs.map(x=>x.id).filter(Boolean);let remoteItems=[];
-  // V114: item groups are read four at a time instead of one after another.
+  // V116: item groups are read four at a time instead of one after another.
   const itemChunks=[];for(let i=0;i<ids.length;i+=100)itemChunks.push(ids.slice(i,i+100));
   const readItemChunk=async chunk=>{const out=[];for(let from=0;from<100000;from+=v111PageSize){
    const r=await sbClient.from('sale_items').select('id,sale_id,product_id,quantity,unit_price,buy_price,total').in('sale_id',chunk).order('id',{ascending:true}).range(from,from+v111PageSize-1);
@@ -1004,7 +1014,7 @@ async function syncSalesFromSupabase({silent=false,preloadedSales,businessDay,fu
    });
    const total=Number(r.total||0),subtotal=Number(r.subtotal||total),discount=Number(r.discount||0),remotePaid=Number(r.paid)!==0;
    const xm=saleReadNotes(r.notes);if(xm.extra)return {id:r.id,items:[],extra:true,product:xm.extraTitle||'Mauzo ya ziada',qty:1,price:Number(r.total||0),discount:0,total:Number(r.total||0),subtotal:Number(r.total||0),profit:Number(r.total||0),customer:xm.customer||'Mteja',customerPhone:'',payments:[],creditSale:false,paymentMethod:xm.paymentMethod||'',amountPaid:Number(r.total||0),initialAmountPaid:Number(r.total||0),debt:0,recordedAt:xm.recordedAt||r.created_at||r.sale_date,date:xm.businessDate?v109BusinessInstant(xm.businessDate):r.sale_date||r.created_at,user:saleReadNotes(r.notes).seller||priorSale?.user||users.find(u=>String(u.id)===String(r.sold_by))?.username||r.sold_by||'Admin',paid:true,note:xm.note,branchId:r.branch_id||'',supabaseId:r.id,supabaseSynced:true,pendingSync:false};
-   return {id:r.id,items,productId:items[0]?.productId,product:items[0]?.product||'Bidhaa',qty:items[0]?.qty||0,price:items[0]?.price||0,discount,total,subtotal,profit:saleFigures({items,total,subtotal,discount,profit:r.profit??priorSale?.profit}).profit,customer:saleReadNotes(r.notes).customer||r.customer_name||priorSale?.customer||'Mteja',customerPhone:saleReadNotes(r.notes).customerPhone||priorSale?.customerPhone||'',payments:saleReadNotes(r.notes).payments||[],initialAmountPaid:saleReadNotes(r.notes).initialAmountPaid??priorSale?.initialAmountPaid,creditSale:saleReadNotes(r.notes).creditSale===true||priorSale?.creditSale===true,paymentMethod:saleReadNotes(r.notes).paymentMethod||priorSale?.paymentMethod||'',amountPaid:Number.isFinite(Number(r.debt))&&r.debt!==null?Math.max(0,total-Number(r.debt)):(remotePaid?total:0),debt:Number.isFinite(Number(r.debt))&&r.debt!==null?Number(r.debt):(remotePaid?0:total),recordedAt:saleReadNotes(r.notes).recordedAt||priorSale?.recordedAt||r.created_at||r.sale_date,date:saleReadNotes(r.notes).businessDate?v109BusinessInstant(saleReadNotes(r.notes).businessDate):r.sale_date||r.created_at||now().toISOString(),user:saleReadNotes(r.notes).seller||priorSale?.user||users.find(u=>String(u.id)===String(r.sold_by))?.username||r.sold_by||'Admin',paid:(Number.isFinite(Number(r.debt))&&r.debt!==null)?Number(r.debt)<=0:remotePaid,note:saleReadNotes(r.notes).note,branchId:r.branch_id||'',supabaseId:r.id,supabaseSynced:true,pendingSync:false};
+   return {id:r.id,items,priceMode:saleReadNotes(r.notes).priceMode||"retail",productId:items[0]?.productId,product:items[0]?.product||'Bidhaa',qty:items[0]?.qty||0,price:items[0]?.price||0,discount,total,subtotal,profit:saleFigures({items,total,subtotal,discount,profit:r.profit??priorSale?.profit}).profit,customer:saleReadNotes(r.notes).customer||r.customer_name||priorSale?.customer||'Mteja',customerPhone:saleReadNotes(r.notes).customerPhone||priorSale?.customerPhone||'',payments:saleReadNotes(r.notes).payments||[],initialAmountPaid:saleReadNotes(r.notes).initialAmountPaid??priorSale?.initialAmountPaid,creditSale:saleReadNotes(r.notes).creditSale===true||priorSale?.creditSale===true,paymentMethod:saleReadNotes(r.notes).paymentMethod||priorSale?.paymentMethod||'',amountPaid:Number.isFinite(Number(r.debt))&&r.debt!==null?Math.max(0,total-Number(r.debt)):(remotePaid?total:0),debt:Number.isFinite(Number(r.debt))&&r.debt!==null?Number(r.debt):(remotePaid?0:total),recordedAt:saleReadNotes(r.notes).recordedAt||priorSale?.recordedAt||r.created_at||r.sale_date,date:saleReadNotes(r.notes).businessDate?v109BusinessInstant(saleReadNotes(r.notes).businessDate):r.sale_date||r.created_at||now().toISOString(),user:saleReadNotes(r.notes).seller||priorSale?.user||users.find(u=>String(u.id)===String(r.sold_by))?.username||r.sold_by||'Admin',paid:(Number.isFinite(Number(r.debt))&&r.debt!==null)?Number(r.debt)<=0:remotePaid,note:saleReadNotes(r.notes).note,branchId:r.branch_id||'',supabaseId:r.id,supabaseSynced:true,pendingSync:false};
   });
   remoteMapped.push(...reused);
   const remoteMappedFiltered=remoteMapped.filter(r=>!deletedSaleIds.includes(String(r.supabaseId||r.id)));
@@ -1480,7 +1490,7 @@ async function refreshBusinessData(){
  const statePromise=loadCloudState({preserveSales:true});
  const productPromise=syncProductsReliable({silent:true,sessionReady:true});
  productPromise.then(()=>{try{scheduleRender()}catch(e){}},()=>{});
- // V114: with products already on the device, sales are read at the same time instead of waiting.
+ // V116: with products already on the device, sales are read at the same time instead of waiting.
  const salesEarly=products.length?syncSalesFromSupabase({silent:true}):null;
  const [stateResult,productResult]=await Promise.all([statePromise,productPromise]);
  // Mapping uses current product/customer snapshot and never changes a draft order.
@@ -1619,7 +1629,7 @@ function clearProductForm(){
  selectedImage="";productImagePromise=Promise.resolve();
  selectedStockId=null;
  const img=document.getElementById("imagePreview"); if(img)img.src="";
- ["pName","pCategory","pBuy","pPrice"].forEach(id=>{
+ ["pName","pCategory","pBuy","pPrice","pWholesale"].forEach(id=>{
   const e=document.getElementById(id);
   if(e){e.value="";e.dataset.hidden="0";e.dataset.real="";}
  });
@@ -1656,12 +1666,14 @@ async function addProduct(){
   if(!can('add_stock')&&!can('create_products')){toast('Huna ruhusa ya kuongeza bidhaa/stock.');return {ok:false};}
   const name=document.getElementById('pName').value.trim(),category=document.getElementById('pCategory').value.trim();const buy=getPriceValue('pBuy'),price=getPriceValue('pPrice'),qty=Number(document.getElementById('pQty').value||0);
   if(!name||price<=0||!Number.isFinite(qty)||qty<0){toast('Jaza jina, bei ya kuuza na idadi.');return {ok:false};}
+  let wholesalePrice;try{wholesalePrice=v116WholesaleInput();}catch(e){toast(e.message);return {ok:false};}
+  const priceCheck=v116ValidateProductPrices({buy,price,wholesalePrice});if(!priceCheck.ok){toast(priceCheck.error);return priceCheck;}
   const button=document.querySelector('#productModal .btn.blue');if(button){button.disabled=true;button.textContent=translateText('Inahifadhi bidhaa…');}
   try{
    await productImagePromise;
    // Keep stable identity on unknown outcome so retry cannot create duplicates.
    const id=document.getElementById('productModal').dataset.pendingId||crypto.randomUUID();document.getElementById('productModal').dataset.pendingId=id;
-   const p={id,supabaseId:id,name,category,code:'',buy,price,qty,image:selectedImage||'',createdAt:now().toISOString(),updatedAt:now().toISOString(),minStock:0};
+   const p={id,supabaseId:id,name,category,code:'',buy,price,wholesalePrice,qty,image:selectedImage||'',createdAt:now().toISOString(),updatedAt:now().toISOString(),minStock:0};
    // V102: bidhaa mpya ya user inasubiri idhini ya Admin kabla ya kuingia kwenye mfumo.
    if(!isRealAdmin()){const rq=await submitStockRequest({type:'create',product:p,qty,changes:p});if(rq.ok){delete document.getElementById('productModal').dataset.pendingId;}return rq;}
    const remote=await syncProductToSupabase(p);
@@ -1679,7 +1691,7 @@ function editProduct(id){productImagePromise=Promise.resolve();
  if(!can("edit_products")){toast("Huna ruhusa ya ku-edit bidhaa.");return}
  const p=products.find(x=>String(x.id)===String(id)||String(x.supabaseId)===String(id));if(!p){toast('Bidhaa haijapatikana kwenye orodha. Jaribu kusawazisha bidhaa.');return;}
  selectedStockId=id;selectedImage=p.image||"";document.getElementById("productModalTitle").textContent=translateText("Edit Bidhaa");document.getElementById("imagePreview").src=selectedImage||"";
- document.getElementById("pName").value=p.name||"";document.getElementById("pCategory").value=p.category||"";document.getElementById("pBuy").value=Number(p.buy||0).toLocaleString("en-US");document.getElementById("pPrice").value=Number(p.price||0).toLocaleString("en-US");document.getElementById("pQty").value=p.qty||0;
+ document.getElementById("pName").value=p.name||"";document.getElementById("pCategory").value=p.category||"";document.getElementById("pBuy").value=Number(p.buy||0).toLocaleString("en-US");document.getElementById("pPrice").value=Number(p.price||0).toLocaleString("en-US");document.getElementById("pQty").value=p.qty||0;document.getElementById("pWholesale").value=p.wholesalePrice??"";
  document.getElementById("pBuy").dataset.real="";document.getElementById("pPrice").dataset.real="";document.getElementById("pBuy").dataset.hidden="0";document.getElementById("pPrice").dataset.hidden="0";
  document.getElementById("productModal").classList.add("show");
  document.querySelector("#productModal .btn.blue").textContent=translateText("Hifadhi Mabadiliko");
@@ -1693,9 +1705,11 @@ async function updateProduct(){
  return runOnce("product-save",async()=>{
   const p=products.find(x=>String(x.id)===String(selectedStockId)||String(x.supabaseId)===String(selectedStockId));if(!p){toast('Bidhaa haijapatikana. Funga dirisha na ujaribu tena.');return {ok:false};}
   try{await productImagePromise;}catch(e){toast(e.message);return {ok:false,error:e};}
+  let wholesalePrice;try{wholesalePrice=v116WholesaleInput();}catch(e){toast(e.message);return {ok:false};}
+  const priceCheck=v116ValidateProductPrices({buy:getPriceValue("pBuy"),price:getPriceValue("pPrice"),wholesalePrice});if(!priceCheck.ok){toast(priceCheck.error);return priceCheck;}
   const before=JSON.parse(JSON.stringify(p));const oldQty=p.qty;const name=document.getElementById("pName").value.trim();const qty=oldQty;if(!name){toast("Jaza taarifa sahihi.");return {ok:false}}
-  if(!isRealAdmin()){const proposed={name,category:document.getElementById("pCategory").value.trim(),buy:getPriceValue("pBuy"),price:getPriceValue("pPrice"),image:selectedImage||p.image||""};const changed=Object.keys(proposed).filter(k=>String(proposed[k]??"")!==String(p[k]??""));if(!changed.length){toast("Hakuna mabadiliko.");return {ok:false}}const r=await submitStockRequest({type:"edit",product:p,changes:Object.fromEntries(changed.map(k=>[k,proposed[k]])),before:Object.fromEntries(changed.map(k=>[k,p[k]]))});if(r.ok){closeModal("productModal");resetProductModalButton();}return r;}
-  p.name=name;p.category=document.getElementById("pCategory").value.trim();p.code="";p.buy=getPriceValue("pBuy");p.price=getPriceValue("pPrice");p.qty=qty;p.image=selectedImage||p.image||"";p.updatedAt=now().toISOString();
+  if(!isRealAdmin()){const proposed={name,category:document.getElementById("pCategory").value.trim(),buy:getPriceValue("pBuy"),price:getPriceValue("pPrice"),wholesalePrice,image:selectedImage||p.image||""};const changed=Object.keys(proposed).filter(k=>String(proposed[k]??"")!==String(p[k]??""));if(!changed.length){toast("Hakuna mabadiliko.");return {ok:false}}const r=await submitStockRequest({type:"edit",product:p,changes:Object.fromEntries(changed.map(k=>[k,proposed[k]])),before:Object.fromEntries(changed.map(k=>[k,p[k]]))});if(r.ok){closeModal("productModal");resetProductModalButton();}return r;}
+  p.name=name;p.category=document.getElementById("pCategory").value.trim();p.code="";p.buy=getPriceValue("pBuy");p.price=getPriceValue("pPrice");p.wholesalePrice=wholesalePrice;p.qty=qty;p.image=selectedImage||p.image||"";p.updatedAt=now().toISOString();
 
   const remote=await v111UpdateProductMetadata(p,before);
   if(!remote.ok){Object.assign(p,before);toast("Mabadiliko hayajahifadhiwa; Supabase haikupokea.");render();return remote}
@@ -1709,6 +1723,7 @@ async function updateProduct(){
 function isRealAdmin(){return authProfile?.role==="admin"}
 function mergeStockRequests(remote,local){const m=new Map();const rank=r=>r&&r.status&&r.status!=="pending"?1:0;for(const r of [...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])]){if(!r||r.id==null)continue;const k=String(r.id),o=m.get(k);if(!o||rank(r)>rank(o)||(rank(r)===rank(o)&&String(r.updatedAt||"")>=String(o.updatedAt||"")))m.set(k,r)}return [...m.values()].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))}
 async function submitStockRequest({type,product,qty=0,note="",changes=null,before=null}){
+ if(type==="create"||type==="edit"){const priceCheck=v116ValidateProductPrices({...product,...(changes||{})});if(!priceCheck.ok){toast(priceCheck.error);return priceCheck;}}
  if(stockRequests.some(r=>r.status==="pending"&&String(r.productId)===String(product.id)&&r.type===type&&r.user===currentUser()&&r.qty===qty&&JSON.stringify(r.changes||null)===JSON.stringify(changes))){toast("Ombi hili tayari linasubiri idhini ya Admin.");return {ok:false,duplicate:true}}
  const req={id:crypto.randomUUID(),type,productId:product.id,productName:product.name,qty:Number(qty||0),note,changes,before,qtyAtRequest:product.qty,user:currentUser(),status:"pending",createdAt:now().toISOString(),updatedAt:now().toISOString()};
  stockRequests.unshift(req);
@@ -1721,7 +1736,7 @@ async function submitStockRequest({type,product,qty=0,note="",changes=null,befor
  if(!res?.ok){stockRequests=stockRequests.filter(r=>r.id!==req.id);notifications=notifications.filter(n=>notifBefore.has(String(n.id)));updateNotifDot();renderNotifications();toast("Ombi halijatumwa; jaribu tena.");return {ok:false}}
  renderStockRequests();renderProducts();return {ok:true,request:req};
 }
-function stockRequestText(r){if(r.type==="create"){const c=r.changes||{};return translateText("Bidhaa mpya")+": "+esc(c.name||r.productName||"")+"<br>"+translateText("Idadi")+": "+esc(String(c.qty??r.qty??0))+" • "+translateText("Bei ya kuuza")+": "+money(c.price||0)+(c.category?"<br>"+translateText("Kategoria")+": "+esc(c.category):"")}if(r.type==="add")return translateText("Ongeza stock")+" +"+r.qty;if(r.type==="remove")return translateText("Punguza stock")+" -"+r.qty;const lab={name:"Jina",category:"Kategoria",buy:"Bei ya kununua",price:"Bei ya kuuza",image:"Picha"};return Object.keys(r.changes||{}).map(k=>k==="image"?translateText("Picha mpya"):translateText(lab[k]||k)+": "+esc(String(k==="buy"||k==="price"?money(r.before?.[k]):r.before?.[k]??""))+" → "+esc(String(k==="buy"||k==="price"?money(r.changes[k]):r.changes[k]))).join("<br>")}
+function stockRequestText(r){if(r.type==="create"){const c=r.changes||{};return translateText("Bidhaa mpya")+": "+esc(c.name||r.productName||"")+"<br>"+translateText("Idadi")+": "+esc(String(c.qty??r.qty??0))+" • "+translateText("Bei ya kuuza")+": "+money(c.price||0)+"<br>"+translateText("Bei ya jumla")+": "+(c.wholesalePrice?money(c.wholesalePrice):"—")+(c.category?"<br>"+translateText("Kategoria")+": "+esc(c.category):"")}if(r.type==="add")return translateText("Ongeza stock")+" +"+r.qty;if(r.type==="remove")return translateText("Punguza stock")+" -"+r.qty;const lab={name:"Jina",category:"Kategoria",buy:"Bei ya kununua",price:"Bei ya kuuza",wholesalePrice:"Bei ya jumla",image:"Picha"};return Object.keys(r.changes||{}).map(k=>k==="image"?translateText("Picha mpya"):translateText(lab[k]||k)+": "+esc(String(k==="buy"||k==="price"||k==="wholesalePrice"?money(r.before?.[k]):r.before?.[k]??""))+" → "+esc(String(k==="buy"||k==="price"||k==="wholesalePrice"?money(r.changes[k]):r.changes[k]))).join("<br>")}
 function openStockRequest(id){const r=stockRequests.find(x=>String(x.id)===String(id));if(r&&isRealAdmin()&&r.status==="pending"){openRequestReview(r);return}showPage("notifications",null);renderStockRequests();setTimeout(()=>{const el=document.querySelector(`[data-request-id="${CSS.escape(String(id))}"]`);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid #f59e0b"}},80)}
 function openRequestReview(r){let m=document.getElementById("requestReviewModal");if(!m){m=document.createElement("div");m.id="requestReviewModal";m.className="modalback";m.style.zIndex=240;document.body.appendChild(m)}const p=products.find(x=>String(x.id)===String(r.productId)||String(x.supabaseId)===String(r.productId));const img=(r.changes&&r.changes.image)||p?.image;m.innerHTML=`<div class="modal"><div class="modalhead"><h2>${translateText("Ombi la mabadiliko")}</h2><button class="close" onclick="closeModal('requestReviewModal')">×</button></div>${img?`<img src="${esc(img)}" alt="" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:10px">`:""}<div class="card" style="padding:12px"><b>${esc(r.productName||"")}</b><div class="muted">${translateText("Idadi ya sasa")}: ${esc(String(p?.qty??"-"))}</div><div style="margin:10px 0;font-size:16px">${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn green" style="flex:1" onclick="reviewDecide('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn red" style="flex:1" onclick="reviewDecide('${esc(r.id)}',false)">${translateText("Kataa")}</button></div></div>`;m.classList.add("show")}
 async function reviewDecide(id,ok){closeModal("requestReviewModal");const res=await decideStockRequest(id,ok);if(res&&res.ok===false&&!res.busy){const r=stockRequests.find(x=>String(x.id)===String(id));if(r&&r.status==="pending")openRequestReview(r)}}
@@ -1743,6 +1758,7 @@ async function decideStockRequest(id,approve){
   try {
   const p=products.find(x=>String(x.id)===String(r.productId)||String(x.supabaseId)===String(r.productId));
   if(approve&&!r.productApplied){
+   if(r.type==="create"||r.type==="edit"){const priceCheck=v116ValidateProductPrices({...p,...(r.changes||{})});if(!priceCheck.ok){toast(priceCheck.error);return priceCheck;}}
    if(r.type==="create"){const c=r.changes||{};if(!p){const np={...c,id:c.id||r.productId,supabaseId:c.id||r.productId,qty:Number(c.qty||0),createdAt:now().toISOString(),updatedAt:now().toISOString()};const remote=await syncProductToSupabase(np);if(!remote.ok){toast("Haijathibitishwa; Supabase haikupokea.");return remote}products.unshift(np);if(np.qty>0)movements.unshift({id:crypto.randomUUID(),productId:np.id,type:"add",qty:np.qty,user:r.user,note:"Stock ya kuanzia • "+translateText("imethibitishwa na")+" "+currentUser(),date:now().toISOString()});}}
    else{
    if(!p){toast("Bidhaa haijapatikana.");return {ok:false}}
@@ -1886,7 +1902,7 @@ function updateSaleProducts(){
 }
 function updateSalePrice(){const p=products.find(x=>x.id===Number(document.getElementById("saleProduct")?.value));if(document.getElementById("salePrice"))document.getElementById("salePrice").value=p?Number(p.price).toLocaleString("en-US"):"";calculateSaleOrder()}
 function calculateSale(){calculateSaleOrder()}
-// V114: a sale recorded while viewing a past day keeps that day unless the seller changes it.
+// V116: a sale recorded while viewing a past day keeps that day unless the seller changes it.
 function v114DefaultSaleDay(){const today=dateKey(now()),day=document.getElementById("saleDate")?.value||document.getElementById("salesDay")?.value||"";return v109ValidBusinessDay(day)?day:today}
 function v114PrepareSaleDate(){const el=document.getElementById("saleDate");if(!el)return;const today=dateKey(now()),hist=document.getElementById("salesDay")?.value||"";el.max=today;el.value=(salesDayUserSelected&&v109ValidBusinessDay(hist))?hist:today;v114SaleDateNotice()}
 function v114SaleDateNotice(){const el=document.getElementById("saleDate"),box=document.getElementById("saleDateNotice");if(!el||!box)return;const day=el.value,today=dateKey(now());if(day&&day!==today&&v109ValidBusinessDay(day)){box.textContent=translateText("Mauzo haya yatahifadhiwa tarehe")+" "+day;box.classList.remove("hidden")}else box.classList.add("hidden")}
@@ -1895,6 +1911,7 @@ function openSaleEntry(){
  if(!can("sell")){toast("Huna ruhusa ya kuuza.");return}
  saleCart=[];salePaid=true;
  document.getElementById("salesHistoryView").classList.add("hidden");document.getElementById("saleEntryView").classList.remove("hidden");
+ salePriceMode="retail";document.getElementById("saleWholesaleSwitch").checked=false;
  v114PrepareSaleDate();document.getElementById("saleCustomer").value="";document.getElementById("saleCustomerPhone").value="";document.getElementById("saleCustomerBox").classList.add("hidden");document.getElementById("saleCustomerLabel").textContent=translateText("Rekodi mteja uliemuuzia");
  document.getElementById("saleDiscount").value=0;document.getElementById("saleNote").value="";document.getElementById("saleNote").classList.add("hidden");document.getElementById("saleProductPicker").classList.add("hidden");document.getElementById("saleProductSearch").value="";setSalePayment(true);renderSaleCart();renderSalePicker();window.scrollTo(0,0);
 }
@@ -1908,11 +1925,12 @@ function renderSalePicker(){
  bindSalePickerButtons();
  const q=(document.getElementById("saleProductSearch")?.value||"").toLowerCase();
  const arr=products.filter(p=>p.qty>0 && (!q||(p.name+" "+p.category).toLowerCase().includes(q)));
- el.innerHTML=arr.length?arr.map(p=>`<div class="sale-picker-item"><img class="sale-picker-img" src="${p.image||'icon.svg'}" alt="" data-sale-image="${esc(String(p.image||'icon.svg'))}" onclick="event.stopPropagation();openSaleImage(this.dataset.saleImage)"><div class="sale-picker-info"><b>${esc(p.name)}</b><div class="muted">${money(p.price)}${translateText(" • stock " )}${p.qty}</div></div><button type="button" class="btn blue small sale-add-btn" data-product-id="${esc(String(p.id))}">＋</button></div>`).join(""):`<div class='empty'>${translateText("Hakuna bidhaa inayopatikana.")}</div>`;
+ el.innerHTML=arr.length?arr.map(p=>`<div class="sale-picker-item"><img class="sale-picker-img" src="${p.image||'icon.svg'}" alt="" data-sale-image="${esc(String(p.image||'icon.svg'))}" onclick="event.stopPropagation();openSaleImage(this.dataset.saleImage)"><div class="sale-picker-info"><b>${esc(p.name)}</b><div class="muted">${v116ProductPrice(p)===null?translateText("Bei ya jumla haijawekwa."):money(v116ProductPrice(p))}${translateText(" • stock " )}${p.qty}</div></div><button type="button" class="btn blue small sale-add-btn" data-product-id="${esc(String(p.id))}">＋</button></div>`).join(""):`<div class='empty'>${translateText("Hakuna bidhaa inayopatikana.")}</div>`;
 }
 function addSaleItem(id){
  const key=String(id);
  const p=products.find(x=>String(x.id)===key);if(!p)return;
+ if(v116ProductPrice(p)===null){toast(translateText("Bei ya jumla haijawekwa kwa:")+" "+p.name);return;}
  const found=saleCart.find(x=>String(x.productId)===key);if(found){if(found.qty<p.qty)found.qty++;else toast("Stock haitoshi.")}else saleCart.push({productId:p.id,qty:1});
  renderSaleCart();document.getElementById("saleProductPicker").classList.add("hidden");
 }
@@ -1931,11 +1949,11 @@ function changeSaleItem(id,delta){const item=saleCart.find(x=>x.productId===id),
 function removeSaleItem(id){saleCart=saleCart.filter(x=>x.productId!==id);renderSaleCart()}
 function renderSaleCart(){
  const el=document.getElementById("saleCart");if(!el)return;
- el.innerHTML=saleCart.length?saleCart.map(item=>{const p=products.find(x=>x.id===item.productId);return p?`<div class="sale-cart-row"><img class="sale-cart-img" src="${p.image||'icon.svg'}" alt="" onclick='openSaleImage(${JSON.stringify(p.image||'icon.svg')})'><div class="sale-cart-info"><b>${esc(p.name)}</b><small>${money(p.price)} @${money(p.price)}</small></div><button class="sale-trash" onclick='removeSaleItem(${JSON.stringify(p.id)})'>♧</button><div class="sale-cart-actions"><button class="sale-qty-btn" onclick='changeSaleItem(${JSON.stringify(p.id)},-1)'>−</button><b>${item.qty}</b><button class="sale-qty-btn" onclick='changeSaleItem(${JSON.stringify(p.id)},1)'>＋</button></div></div>`:""}).join(""):`<div class='sale-cart-empty'>${translateText("Hakuna bidhaa kwenye oda. Chagua bidhaa hapa chini.")}</div>`;
+ el.innerHTML=saleCart.length?saleCart.map(item=>{const p=products.find(x=>x.id===item.productId);return p?`<div class="sale-cart-row"><img class="sale-cart-img" src="${p.image||'icon.svg'}" alt="" onclick='openSaleImage(${JSON.stringify(p.image||'icon.svg')})'><div class="sale-cart-info"><b>${esc(p.name)}</b><small>${v116ProductPrice(p)===null?translateText("Bei ya jumla haijawekwa."):money(v116ProductPrice(p))}</small></div><button class="sale-trash" onclick='removeSaleItem(${JSON.stringify(p.id)})'>♧</button><div class="sale-cart-actions"><button class="sale-qty-btn" onclick='changeSaleItem(${JSON.stringify(p.id)},-1)'>−</button><b>${item.qty}</b><button class="sale-qty-btn" onclick='changeSaleItem(${JSON.stringify(p.id)},1)'>＋</button></div></div>`:""}).join(""):`<div class='sale-cart-empty'>${translateText("Hakuna bidhaa kwenye oda. Chagua bidhaa hapa chini.")}</div>`;
  calculateSaleOrder();
 }
 function calculateSaleOrder(){
- const subtotal=saleCart.reduce((a,item)=>{const p=products.find(x=>x.id===item.productId);return a+(p?p.price*item.qty:0)},0),discount=Math.max(0,Number(document.getElementById("saleDiscount")?.value||0)),total=Math.max(0,subtotal-discount);
+ const subtotal=saleCart.reduce((a,item)=>{const p=products.find(x=>x.id===item.productId);return a+(p?(v116ProductPrice(p)??0)*item.qty:0)},0),discount=Math.max(0,Number(document.getElementById("saleDiscount")?.value||0)),total=Math.max(0,subtotal-discount);
  if(document.getElementById("saleSubtotal"))document.getElementById("saleSubtotal").textContent=money(subtotal);
  if(document.getElementById("saleDiscountTotal"))document.getElementById("saleDiscountTotal").textContent=money(discount);
  if(document.getElementById("saleGrandTotal"))document.getElementById("saleGrandTotal").textContent=money(total);
@@ -1954,17 +1972,18 @@ async function makeSale(){
   for(const item of saleCart){const key=String(item.productId);const prior=normalizedCart.get(key);if(!prior||Number(item.qty||0)>Number(prior.qty||0))normalizedCart.set(key,{...item,qty:Number(item.qty||0)});}
   saleCart=[...normalizedCart.values()];
   for(const item of saleCart){const p=products.find(x=>String(x.id)===String(item.productId));if(!p||item.qty<1||item.qty>p.qty){toast("Stock haitoshi kwa bidhaa fulani.");return {ok:false}}}
+  const missingWholesale=saleCart.map(item=>products.find(p=>String(p.id)===String(item.productId))).find(p=>v116ProductPrice(p)===null);if(missingWholesale){toast(translateText("Bei ya jumla haijawekwa kwa:")+" "+missingWholesale.name);return {ok:false};}
   const {subtotal,discount,total}=calculateSaleOrder(),customerRaw=document.getElementById("saleCustomer").value.trim(),customerPhone=normalizePhone(document.getElementById("saleCustomerPhone")?.value||""),customer=customerRaw||"Mteja",saleDate=document.getElementById("saleDate").value||dateKey(now()),note=document.getElementById("saleNote").value.trim();
   if(!v109ValidBusinessDay(saleDate)){toast("Chagua tarehe sahihi ya mauzo, si siku ya baadaye.");return {ok:false};}
   if(!salePaid){const v=validDebtCustomer(customerRaw,document.getElementById("saleCustomerPhone")?.value||"");if(!v.ok){focusSaleCustomer();toast(v.error);(v.field==="phone"?document.getElementById("saleCustomerPhone"):document.getElementById("saleCustomer"))?.focus();return {ok:false,needsCustomer:true}}}
   const uniqueCart=new Map();
   for(const item of saleCart){const key=String(item.productId);const prev=uniqueCart.get(key);if(!prev||Number(item.qty||0)>Number(prev.qty||0))uniqueCart.set(key,{...item,qty:Number(item.qty||0)});}
-  const items=[...uniqueCart.values()].map(item=>{const p=products.find(x=>String(x.id)===String(item.productId));const line=p.price*item.qty;return {productId:p.id,product:p.name,qty:item.qty,price:p.price,buy:p.buy,lineTotal:line}});
+  const items=[...uniqueCart.values()].map(item=>{const p=products.find(x=>String(x.id)===String(item.productId));const price=v116ProductPrice(p),line=price*item.qty;return {productId:p.id,product:p.name,qty:item.qty,price,buy:p.buy,lineTotal:line}});
   if(!items.length){toast("Chagua angalau bidhaa moja.");return {ok:false}}
   const profit=saleProfit({items,total,subtotal,discount});const recordedAt=now().toISOString();
   const oldQty=new Map();const oldMovements=[...movements];
   items.forEach(x=>{const p=products.find(y=>y.id===x.productId);oldQty.set(p.id,p.qty);p.qty=Math.max(0,Number(p.qty||0)-Number(x.qty||0));movements.unshift({id:crypto.randomUUID(),productId:p.id,type:"sale",qty:x.qty,user:currentUser(),note:"Mauzo",date:v109BusinessInstant(saleDate)})});
-  const order={id:crypto.randomUUID(),items,productId:items[0].productId,product:items[0].product,qty:items[0].qty,price:items[0].price,discount,total,subtotal,profit,customer,recordedAt,businessDate:saleDate,date:v109BusinessInstant(saleDate),user:currentUser(),paid:salePaid,note,customerPhone,amountPaid:salePaid?total:0,initialAmountPaid:salePaid?total:0,creditSale:!salePaid,debt:salePaid?0:total,payments:[],paymentMethod:salePaid?(window.v104PayMethod||"cash"):""};order.branchId=activeBranch||"";
+  const order={id:crypto.randomUUID(),items,productId:items[0].productId,product:items[0].product,qty:items[0].qty,price:items[0].price,discount,total,subtotal,profit,customer,priceMode:salePriceMode,recordedAt,businessDate:saleDate,date:v109BusinessInstant(saleDate),user:currentUser(),paid:salePaid,note,customerPhone,amountPaid:salePaid?total:0,initialAmountPaid:salePaid?total:0,creditSale:!salePaid,debt:salePaid?0:total,payments:[],paymentMethod:salePaid?(window.v104PayMethod||"cash"):""};order.branchId=activeBranch||"";
   let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;toast("Mauzo hayajahifadhiwa; jaribu tena ukiwa online.");return {ok:false,error:e};}
   if(!saleSync.ok){
    for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;
@@ -2030,8 +2049,8 @@ function clearSalesFilter(){salesDayUserSelected=false;document.getElementById("
 function normalizePhone(v){let d=String(v||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);return d.replace(/\D/g,"")}
 function validDebtCustomer(name,phone){if(!String(name||"").trim())return {ok:false,field:"name",error:"Weka jina la mteja kwa mauzo ambayo hayajalipwa."};const d=normalizePhone(phone);if(d.length<7||d.length>15)return {ok:false,field:"phone",error:"Weka namba sahihi ya simu ya mteja."};return {ok:true,phone:d}}
 function saleDebtBalance(s){if(!s)return 0;if(s.debt!==undefined&&s.debt!==null&&Number.isFinite(Number(s.debt)))return Math.max(0,Number(s.debt));return s.paid===false?Math.max(0,Number(s.total||0)-Number(s.amountPaid||0)):0}
-function saleRecordNotes(s){const meta={seller:s.user||"",itemNames:(s.items||[]).map(i=>({productId:i.productId,product:i.product})),businessDate:s.businessDate||(s.date?dateKey(s.date):""),customer:s.customer||"",customerPhone:s.customerPhone||"",payments:Array.isArray(s.payments)?s.payments:[],recordedAt:s.recordedAt||"",initialAmountPaid:s.initialAmountPaid,creditSale:isCreditSale(s),note:s.note||"",paymentMethod:s.paymentMethod||"",extra:s.extra===true,extraTitle:s.extra?String(s.product||""):""};if(!meta.extra&&!meta.recordedAt&&!meta.customerPhone&&!meta.payments.length&&(!meta.customer||meta.customer==="Mteja"))return String(s.note||"");return "MPA77:"+JSON.stringify(meta)}
-function saleReadNotes(n){const t=String(n||"");if(!t.startsWith("MPA77:"))return {note:t};try{const m=JSON.parse(t.slice(6));return {seller:m.seller||"",itemNames:Array.isArray(m.itemNames)?m.itemNames:[],businessDate:/^\d{4}-\d{2}-\d{2}$/.test(m.businessDate||"")?m.businessDate:"",customer:m.customer||"",customerPhone:m.customerPhone||"",payments:Array.isArray(m.payments)?m.payments:[],recordedAt:m.recordedAt||"",initialAmountPaid:m.initialAmountPaid,creditSale:m.creditSale===true,note:m.note||"",paymentMethod:m.paymentMethod||"",extra:m.extra===true,extraTitle:m.extraTitle||""}}catch(e){return {note:t}}}
+function saleRecordNotes(s){const meta={seller:s.user||"",priceMode:s.priceMode||"retail",itemNames:(s.items||[]).map(i=>({productId:i.productId,product:i.product})),businessDate:s.businessDate||(s.date?dateKey(s.date):""),customer:s.customer||"",customerPhone:s.customerPhone||"",payments:Array.isArray(s.payments)?s.payments:[],recordedAt:s.recordedAt||"",initialAmountPaid:s.initialAmountPaid,creditSale:isCreditSale(s),note:s.note||"",paymentMethod:s.paymentMethod||"",extra:s.extra===true,extraTitle:s.extra?String(s.product||""):""};if(!meta.extra&&!meta.recordedAt&&!meta.customerPhone&&!meta.payments.length&&(!meta.customer||meta.customer==="Mteja"))return String(s.note||"");return "MPA77:"+JSON.stringify(meta)}
+function saleReadNotes(n){const t=String(n||"");if(!t.startsWith("MPA77:"))return {note:t};try{const m=JSON.parse(t.slice(6));return {seller:m.seller||"",priceMode:m.priceMode==="wholesale"?"wholesale":"retail",itemNames:Array.isArray(m.itemNames)?m.itemNames:[],businessDate:/^\d{4}-\d{2}-\d{2}$/.test(m.businessDate||"")?m.businessDate:"",customer:m.customer||"",customerPhone:m.customerPhone||"",payments:Array.isArray(m.payments)?m.payments:[],recordedAt:m.recordedAt||"",initialAmountPaid:m.initialAmountPaid,creditSale:m.creditSale===true,note:m.note||"",paymentMethod:m.paymentMethod||"",extra:m.extra===true,extraTitle:m.extraTitle||""}}catch(e){return {note:t}}}
 function mpaDeviceKind(){const ua=navigator.userAgent||"";if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return "ios";if(/Android/i.test(ua))return "android";return "desktop"}
 function fillSaleContact(name,phone){focusSaleCustomer();const n=document.getElementById("saleCustomer"),t=document.getElementById("saleCustomerPhone");if(name&&n)n.value=String(name).trim();if(phone&&t)t.value=String(phone).trim();document.getElementById("saleContactHelp")?.classList.add("hidden");toast("Mteja amewekwa ✓")}
 function parseVCard(text){const raw=String(text||"").replace(/\r\n[ \t]/g,"").split(/\r?\n/);let name="",phone="";for(const line of raw){const i=line.indexOf(":");if(i<0)continue;const key=line.slice(0,i).toUpperCase(),val=line.slice(i+1).trim();if(!name&&key.split(";")[0]==="FN")name=val;if(!name&&key.split(";")[0]==="N"){const parts=val.split(";");name=[parts[1],parts[0]].filter(Boolean).join(" ")}if(!phone&&key.split(";")[0].replace(/^ITEM\d+\./,"")==="TEL")phone=val.replace(/^tel:/i,"")}return {name:name.replace(/\\,/g,",").replace(/\\;/g,";"),phone}}
@@ -2204,7 +2223,7 @@ async function addExpense(){
 
 let expenseTab="all";
 function setExpenseTab(t){expenseTab=t;document.getElementById("expenseTabAll").classList.toggle("active",t==='all');document.getElementById("expenseTabGroups").classList.toggle("active",t==='groups');document.getElementById("expenseAllView").classList.toggle("hidden",t!=='all');document.getElementById("expenseGroupsView").classList.toggle("hidden",t!=='groups');renderExpensePage()}
-// V114: an expense recorded while viewing a past day keeps that day unless changed.
+// V116: an expense recorded while viewing a past day keeps that day unless changed.
 function v114PrepareExpenseDate(){const el=document.getElementById("expenseDate");if(!el)return;const today=dateKey(now()),view=document.getElementById("expenseDay")?.value||"";el.max=today;el.value=(expenseDayUserSelected&&v109ValidBusinessDay(view))?view:today}
 function openExpenseModal(){if(!can("manage_expenses")){toast("Huna ruhusa ya kuongeza matumizi.");return}v114PrepareExpenseDate();document.getElementById("expenseName").value="";document.getElementById("expenseAmountModal").value="";document.getElementById("expenseCategory").value="";document.getElementById("expenseNote").value="";document.getElementById("expenseModal").classList.add("show")}
 async function saveExpenseRecord(){
@@ -2800,7 +2819,7 @@ function v94editItem(id){const st=v94store();const it=id?(st.items||[]).find(i=>
 function v94num(id){return Number(String(document.getElementById(id)?.value||"").replace(/[^\d.]/g,""))||0}
 function v94pickImg(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);v94Img=c.toDataURL("image/jpeg",0.7);document.getElementById("v94ImgPrev").src=v94Img};im.src=r.result};r.readAsDataURL(f)}
 function v94saveItem(id){const st=v94store();if(!st)return;const name=document.getElementById("v94Name").value.trim(),qty=Number(document.getElementById("v94Qty").value||0);if(!name||!Number.isFinite(qty)||qty<0){toast("Jaza jina na idadi.");return}
- const data={name,category:document.getElementById("v94Cat").value.trim(),buy:v94num("v94Buy"),price:v94num("v94Price"),qty,image:v94Img,updatedAt:new Date().toISOString()};st.items=st.items||[];
+ const data={name,category:document.getElementById("v94Cat").value.trim(),buy:v94num("v94Buy"),price:v94num("v94Price"),qty,image:v94Img,updatedAt:new Date().toISOString()};const priceCheck=v116ValidateProductPrices(data);if(!priceCheck.ok){toast(priceCheck.error);return;}st.items=st.items||[];
  if(id){const it=st.items.find(i=>String(i.id)===String(id));Object.assign(it,data)}else st.items.unshift({id:crypto.randomUUID(),...data});
  v94closeModal();v94renderStore();toast("Imehifadhiwa kwenye store ✓");v94save()}
 function v94removeItem(id){if(!confirm(translateText("Ondoa bidhaa hii kwenye store?")))return;const st=v94store();st.items=(st.items||[]).filter(i=>String(i.id)!==String(id));v94closeModal();v94renderStore();v94save()}
@@ -3157,5 +3176,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=114"></script></body>
+</script><script src="online-support.js?v=116"></script></body>
 </html>
