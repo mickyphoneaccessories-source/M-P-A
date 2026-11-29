@@ -9,3 +9,5 @@ if(typeof MPA_TRANSLATIONS!=='undefined')Object.assign(MPA_TRANSLATIONS,{
  'Weka bei sahihi za bidhaa.':'Enter valid product prices.','Bei ya kununua haiwezi kuwa kubwa kuliko bei ya rejareja.':'Purchase price cannot exceed retail price.','Bei ya kununua haiwezi kuwa kubwa kuliko bei ya jumla.':'Purchase price cannot exceed wholesale price.',
  'Bei ya jumla (TZS)':'Wholesale price (TZS)','Bei ya rejareja (TZS)':'Retail price (TZS)','Bei ya jumla':'Wholesale price','Bei ya rejareja':'Retail price','Aina ya bei':'Price type','Rejareja':'Retail','Bei ya jumla haijawekwa.':'Wholesale price not set.','Weka bei ya jumla iliyo kubwa kuliko 0.':'Enter a wholesale price greater than 0.','Bei ya jumla haijawekwa kwa:':'Wholesale price not set for:','Kamilisha maandalizi ya bei ya jumla kabla ya kuhifadhi.':'Complete wholesale price setup before saving.'
 });
+
+if(typeof MPA_TRANSLATIONS!=="undefined")Object.assign(MPA_TRANSLATIONS,{"Kiasi cha ziada / Chenji iliyoachwa (TZS)":"Extra payment / Change left (TZS)","Kiasi cha ziada":"Extra payment","Weka kiasi sahihi cha kiasi cha ziada.":"Enter a valid extra payment amount."});
