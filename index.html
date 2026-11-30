@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V120 • Micky Phone Accessories</title>
+<title>M-P-A V121 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
-<meta property="og:title" content="Micky Phone Accessories V120">
+<meta property="og:title" content="Micky Phone Accessories V121">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -124,7 +124,7 @@ html[lang="en"] .sale-history-item:after{content:"View details  ›"}
 .receipt-brand img{object-fit:contain;border-radius:0}.receipt-business-number{margin-top:2px;text-align:right;font-size:11px}.receipt-actions .btn[aria-busy="true"]{opacity:.75}.receipt-capture{position:fixed;left:-10000px;top:0;width:640px;--fontScale:1;background:var(--card);color:var(--ink);pointer-events:none}.receipt-capture .receipt-sheet{width:640px;padding:24px;font-size:16px}.receipt-capture .receipt-head{flex-wrap:nowrap}.receipt-capture .receipt-brand{min-width:0;flex:1}.receipt-capture .receipt-brand img{width:64px;height:64px;flex:none}.receipt-capture .receipt-meta{flex:none}.receipt-capture .receipt-table{font-size:14px}.receipt-capture .receipt-foot{font-size:14px}.receipt-capture .receipt-table th:first-child{width:5%}.receipt-capture .receipt-table th:nth-child(2){width:35%}.notice{z-index:400}.receipt-image-preview{z-index:450;align-items:center;overflow:auto;padding:20px}.receipt-image-preview img{display:block;width:min(640px,100%);height:auto;max-height:none;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}@media(max-width:440px){.receipt-brand{min-width:0}.receipt-brand img{flex:none}.receipt-table th:nth-child(n+3),.receipt-table td:nth-child(n+3){font-size:11px}}
 </style>
 <script>
-// V120: the image renderer may sit in vendor/ or the site root after a GitHub upload; fall back to the public CDN.
+// V121: the image renderer may sit in vendor/ or the site root after a GitHub upload; fall back to the public CDN.
 window.mpaLoadHtml2canvas=(function(){let pending=null;const sources=["vendor/html2canvas.min.js","html2canvas.min.js","https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"];return function(){if(typeof window.html2canvas==="function")return Promise.resolve(window.html2canvas);if(pending)return pending;pending=new Promise((resolve,reject)=>{let index=0;const next=()=>{if(typeof window.html2canvas==="function")return resolve(window.html2canvas);if(index>=sources.length){pending=null;return reject(Error("Kitengeneza picha hakijapakiwa. Angalia mtandao kisha fungua risiti tena."));}const script=document.createElement("script");script.src=sources[index++];script.async=true;script.onload=()=>typeof window.html2canvas==="function"?resolve(window.html2canvas):next();script.onerror=()=>{script.remove();next();};document.head.appendChild(script);};next();});return pending;};})();
 window.mpaLoadHtml2canvas().catch(()=>{});
 </script>
@@ -569,11 +569,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=120"></script>
-<script src="wholesale.js?v=120"></script>
+<script src="translations.js?v=121"></script>
+<script src="wholesale.js?v=121"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V120";
+const MPA_APP_VERSION = "V121";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -1847,7 +1847,7 @@ async function deleteProduct(id){
 
 function openStock(id){
  selectedStockId=id;const p=products.find(x=>x.id===id);if(!p)return;
- document.getElementById("stockTitle").textContent=p.name;document.getElementById("stockInfo").innerHTML=`<div class="row"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.category||translateText("Hakuna category"))}</div></div><strong>${p.qty}</strong></div><div class="two" style="margin-top:12px"><div><small class="muted">${translateText("Bei ya kununua" )}</small><br><b>${v104money(p.buy)}</b></div><div><small class="muted">${translateText("Bei ya kuuza" )}</small><br><b>${v104money(p.price)}</b></div><div><small class="muted">${translateText("Bei ya jumla")}</small><br><b>${v116WholesaleValue(p.wholesalePrice)===null?"—":v104money(p.wholesalePrice)}</b></div></div><div style="margin-top:10px"><small class="muted">${translateText("Faida kwa bidhaa" )}</small><br><b class="green">${v104money(Number(p.price||0)-Number(p.buy||0))}</b></div>`;
+ document.getElementById("stockTitle").textContent=p.name;document.getElementById("stockInfo").innerHTML=`<div class="row"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.category||translateText("Hakuna category"))}</div></div><strong>${p.qty}</strong></div><div class="two" style="margin-top:12px"><div><small class="muted">${translateText("Bei ya kununua" )}</small><br><b>${money(p.buy)}</b></div><div><small class="muted">${translateText("Bei ya kuuza" )}</small><br><b>${money(p.price)}</b></div><div><small class="muted">${translateText("Bei ya jumla")}</small><br><b>${v116WholesaleValue(p.wholesalePrice)===null?"—":money(p.wholesalePrice)}</b></div></div><div style="margin-top:10px"><small class="muted">${translateText("Faida kwa bidhaa" )}</small><br><b class="green">${v104money(Number(p.price||0)-Number(p.buy||0))}</b></div>`;
  document.getElementById("stockModal").classList.add("show");
 }
 let stockMode="add";
@@ -3208,5 +3208,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=120"></script></body>
+</script><script src="online-support.js?v=121"></script></body>
 </html>
