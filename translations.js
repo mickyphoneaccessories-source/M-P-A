@@ -98,3 +98,17 @@ Object.assign(MPA_TRANSLATIONS,{
 });
 
 Object.assign(MPA_TRANSLATIONS, {"Mauzo haya yatahifadhiwa tarehe": "This sale will be saved on", "Nakala imepakuliwa.": "Backup downloaded.", "Rekodi kama mauzo": "Record as sales", "Mauzo yaliyorekodiwa:": "Sales recorded:", "Yaliyokwishaingia (hayakurudiwa):": "Already recorded (not repeated):", "Tarehe ya rekodi hii haieleweki.": "This record has no valid date.", "Rekodi hii haina bidhaa.": "This record has no products."});
+Object.assign(MPA_TRANSLATIONS,{
+"Fungua kwa fingerprint au sura":"Unlock with fingerprint or face",
+"Ficha jumla za thamani":"Hide total values",
+"Onyesha jumla za thamani":"Show total values",
+"Chuja kwa category":"Filter by category",
+"Jicho hili ni kwa Admin pekee.":"This eye control is for Admin only.",
+"Ingia kwa akaunti yako kwanza.":"Sign in to your account first.",
+"Kifaa au kivinjari hiki hakina fingerprint/Face ID inayotumika hapa. Endelea na password/PIN.":"This device or browser has no usable fingerprint/Face ID here. Continue with your password/PIN.",
+"Fingerprint au sura tayari imewashwa kwa akaunti hii ✓":"Fingerprint or face is already enabled for this account ✓",
+"Fingerprint au sura imewashwa ✓ Itafungua session ya siku hiyo.":"Fingerprint or face is enabled ✓ It will unlock this day's session.",
+"Uthibitishaji haujakamilika. Ruhusu fingerprint/Face ID kisha jaribu tena.":"Verification was not completed. Allow fingerprint/Face ID, then retry.",
+"Imeshindikana kuweka fingerprint au sura. Endelea na password/PIN.":"Fingerprint or face could not be enabled. Continue with your password/PIN.",
+"Fingerprint au sura haijathibitishwa. Jaribu tena au tumia password/PIN.":"Fingerprint or face was not verified. Retry or use your password/PIN."
+});
