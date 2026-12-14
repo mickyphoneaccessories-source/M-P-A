@@ -577,7 +577,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V126-SMS";
+const MPA_APP_VERSION = "V125";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -672,7 +672,6 @@ let authProfile=null, loginRole="user", productTab="all", selectedStockId=null, 
 // M-P-A V21: Supabase is the ONLY persistent application datastore.
 let snapshotProducts=[];const v104q=a=>(Array.isArray(a)?a:[]).map(x=>x&&Number(x.qty)<0?{...x,qty:0}:x);
 let imageVersions={};const mpaImageCache=new Map();
-let deletedCustomerIds=[];
 let products=[], sales=[], customers=[], expenses=[], movements=[], notifications=[], stockRequests=[];
 let stores=[];
 let goalTarget=10000000, monthlyGoals={}, branches=[], activeBranch="", storeName="Micky Phone Accessories", language=readLanguagePreference(), fontSize=100;
@@ -1055,7 +1054,7 @@ async function loadCloudState({preserveSales=false}={}){
  if(!sbClient||!authProfile)return {ok:false,skipped:true};
  try{
     // V88 Egress: usipakue products/sales ndani ya app-state; majedwali yake ndiyo chanzo.
-  const keys=["deletedSaleIds","deletedExpenseIds","deletedProductIds","deletedUserIds","deletedCustomerIds","customers","expenses","movements","notifications","stockRequests","branches","stores","users","goalTarget","monthlyGoals","activeBranch","storeName","fontSize","imageVersions","smsAutomation"];
+  const keys=["deletedSaleIds","deletedExpenseIds","deletedProductIds","deletedUserIds","customers","expenses","movements","notifications","stockRequests","branches","stores","users","goalTarget","monthlyGoals","activeBranch","storeName","fontSize","imageVersions","smsAutomation"];
   // V108 normalized sales only; never download a second complete history in app-state.
   const {data:row,error}=await sbClient.from("mpa_app_state").select("updated_at,"+keys.map(k=>k+":payload->"+k).join(",")).eq("scope",cloudStateScope).maybeSingle();
   if(error)throw error;
@@ -1076,8 +1075,7 @@ async function loadCloudState({preserveSales=false}={}){
    // za zamani kila refresh. Inahifadhiwa tu kama akiba endapo jedwali la products halipatikani kabisa.
    if(Array.isArray(st.products))snapshotProducts=st.products;
    mergeImageVersions(st.imageVersions);
-   deletedCustomerIds=Array.isArray(st.deletedCustomerIds)?st.deletedCustomerIds.map(String):[];
-   customers=(Array.isArray(st.customers)?st.customers:[]).filter(c=>!deletedCustomerIds.includes(String(c.id)));
+   customers=Array.isArray(st.customers)?st.customers:[];
    if(Array.isArray(st.stores))stores=st.stores;
    expenses=Array.isArray(st.expenses)?st.expenses.filter(x=>!deletedExpenseIds.includes(String(x.id))):[];
    movements=Array.isArray(st.movements)?st.movements:[];
@@ -1114,7 +1112,7 @@ async function loadCloudState({preserveSales=false}={}){
 }
 // V79: Read/write only the parts of the shared app-state that are needed. Product photos already
 // stored in the products table are not copied into every save, which made saves time out on phones.
-const MPA_STATE_MERGE_SELECT="deletedCustomerIds:payload->deletedCustomerIds,customers:payload->customers,branches:payload->branches,stores:payload->stores,activeBranch:payload->activeBranch,storeName:payload->storeName,fontSize:payload->fontSize,updated_at,expenses:payload->expenses,movements:payload->movements,deletedUserIds:payload->deletedUserIds,deletedProductIds:payload->deletedProductIds,deletedSaleIds:payload->deletedSaleIds,deletedExpenseIds:payload->deletedExpenseIds,stockRequests:payload->stockRequests,notifications:payload->notifications,monthlyGoals:payload->monthlyGoals,users:payload->users,imageVersions:payload->imageVersions,smsAutomation:payload->smsAutomation";
+const MPA_STATE_MERGE_SELECT="customers:payload->customers,branches:payload->branches,stores:payload->stores,activeBranch:payload->activeBranch,storeName:payload->storeName,fontSize:payload->fontSize,updated_at,expenses:payload->expenses,movements:payload->movements,deletedUserIds:payload->deletedUserIds,deletedProductIds:payload->deletedProductIds,deletedSaleIds:payload->deletedSaleIds,deletedExpenseIds:payload->deletedExpenseIds,stockRequests:payload->stockRequests,notifications:payload->notifications,monthlyGoals:payload->monthlyGoals,users:payload->users,imageVersions:payload->imageVersions,smsAutomation:payload->smsAutomation";
 const MPA_STATE_LIVE_SELECT="updated_at,notifications:payload->notifications,stockRequests:payload->stockRequests,users:payload->users,deletedUserIds:payload->deletedUserIds,imageVersions:payload->imageVersions";
 function isInlineImage(v){return /^data:/i.test(String(v||""))}
 function stateProductsForSave(list){return (Array.isArray(list)?list:[]).map(({imageLoaded,__syncedImage,...rest})=>isInlineImage(rest.image)?{...rest,image:"",imageInTable:true}:rest)}
@@ -1131,7 +1129,6 @@ async function saveCloudState(){
     const latest=await sbClient.from("mpa_app_state").select(MPA_STATE_MERGE_SELECT).eq("scope",cloudStateScope).maybeSingle();
     if(latest.error)throw latest.error;
     const remoteState=(latest.data&&typeof latest.data==="object")?latest.data:{};
-    deletedCustomerIds=[...new Set([...deletedCustomerIds,...(Array.isArray(remoteState.deletedCustomerIds)?remoteState.deletedCustomerIds.map(String):[])])];
     // Keep deletion tombstones from both the current tab and the latest cloud row.
     deletedUserIds=[...new Set([...deletedUserIds,...(Array.isArray(remoteState.deletedUserIds)?remoteState.deletedUserIds.map(String):[])])];
     deletedProductIds=[...new Set([...deletedProductIds,...(Array.isArray(remoteState.deletedProductIds)?remoteState.deletedProductIds.map(String):[])])];
@@ -1156,10 +1153,8 @@ async function saveCloudState(){
     const queuedMoves=new Set(v108Queue.flatMap(o=>o.movements||[]).map(m=>String(m.id)));
     const safeExpenses=v108MergeRows(remoteState.expenses||[],expenses.filter(e=>!queuedExpenses.has(String(e.id)))).filter(e=>!queuedExpenses.has(String(e.id))&&!deletedExpenseIds.includes(String(e.id)));
     const safeMoves=v108MergeRows(remoteState.movements||[],movements.filter(m=>!queuedMoves.has(String(m.id))));
-    const payload={customers,deletedCustomerIds,expenses:safeExpenses,movements:safeMoves,notifications:notifications.slice(0,200),stockRequests:snapshotStockRequests(stockRequests),users:safeUsers,goalTarget:currentGoalTarget(),monthlyGoals,branches,stores,activeBranch,storeName,fontSize,deletedSaleIds,deletedExpenseIds,deletedProductIds,deletedUserIds,imageVersions,smsAutomation};
+    const payload={customers,expenses:safeExpenses,movements:safeMoves,notifications:notifications.slice(0,200),stockRequests:snapshotStockRequests(stockRequests),users:safeUsers,goalTarget:currentGoalTarget(),monthlyGoals,branches,stores,activeBranch,storeName,fontSize,deletedSaleIds,deletedExpenseIds,deletedProductIds,deletedUserIds,imageVersions,smsAutomation};
     v111ProtectUnchangedState(payload,remoteState);
-    payload.customers=payload.customers.filter(c=>!deletedCustomerIds.includes(String(c.id)));
-    customers=payload.customers;
     // Add a unique token for read-after-write verification.
     const stamp=now().toISOString()+"-"+Math.random().toString(36).slice(2,10);
     payload.__mpaWriteToken=stamp;
@@ -1168,13 +1163,13 @@ async function saveCloudState(){
     // observe another device's newer write after this write had already succeeded.
     const stateRow={scope:cloudStateScope,payload,updated_by:authProfile.id,updated_at:now().toISOString()};
     const writeQuery=latest.data?.updated_at?sbClient.from("mpa_app_state").update(stateRow).eq("scope",cloudStateScope).eq("updated_at",latest.data.updated_at):sbClient.from("mpa_app_state").upsert(stateRow,{onConflict:"scope"});
-    const {data:writtenRow,error:writeError}=await writeQuery.select("updated_at,__mpaWriteToken:payload->>__mpaWriteToken,deletedUserIds:payload->deletedUserIds,deletedCustomerIds:payload->deletedCustomerIds").maybeSingle();
+    const {data:writtenRow,error:writeError}=await writeQuery.select("updated_at,__mpaWriteToken:payload->>__mpaWriteToken,deletedUserIds:payload->deletedUserIds").maybeSingle();
     if(writeError)throw writeError;
     if(!writtenRow)throw new Error("Supabase haikurudisha rekodi iliyohifadhiwa; hifadhi haijathibitishwa.");
     const saved=writtenRow;
     const savedToken=String(saved?.__mpaWriteToken||"");
     const savedDeletedUsers=Array.isArray(saved?.deletedUserIds)?saved.deletedUserIds.map(String):[];
-    if(savedToken===stamp && deletedUserIds.every(id=>savedDeletedUsers.includes(String(id))) && deletedCustomerIds.every(id=>(saved.deletedCustomerIds||[]).map(String).includes(String(id)))){v111CaptureStateBase(payload);return {ok:true,attempt};}
+    if(savedToken===stamp && deletedUserIds.every(id=>savedDeletedUsers.includes(String(id)))){v111CaptureStateBase(payload);return {ok:true,attempt};}
     lastError=new Error("Hifadhi imeandikwa lakini taarifa imebadilishwa na tab/kifaa kingine kabla ya uthibitisho (jaribio "+attempt+"/3).");
    }catch(e){
     lastError=e;
@@ -1594,7 +1589,7 @@ function markSessionActivity(){if(authProfile&&!sessionLoginDay)sessionLoginDay=
 async function lockSession(){
  const role=authProfile?.role||loginRole;v111ResetSessionCache();authProfile=null;sessionLoginDay=null;clearLoginDay();
  if(mpaRealtimeChannel){sbClient?.removeChannel(mpaRealtimeChannel);mpaRealtimeChannel=null;}
- products=[];sales=[];customers=[];deletedCustomerIds=[];expenses=[];notifications=[];movements=[];users=[];snapshotProducts=[];onlineCart.clear();saleCart=[];document.getElementById('onlineCustomer').value='';document.getElementById('onlinePhone').value='';
+ products=[];sales=[];customers=[];expenses=[];notifications=[];movements=[];users=[];snapshotProducts=[];onlineCart.clear();saleCart=[];document.getElementById('onlineCustomer').value='';document.getElementById('onlinePhone').value='';
  document.querySelectorAll('.modalback').forEach(x=>x.classList.remove('show'));closeSaleImage();
  document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('password').value='';setLogin(role);
  try{await sbClient?.auth.signOut({scope:'local'})}catch(e){};toast('Tafadhali ingia tena; siku mpya imeanza.');
@@ -3017,43 +3012,18 @@ function v95phones(){const seen=new Set();return customers.map(c=>({name:c.name,
 if(typeof MPA_TRANSLATIONS!=="undefined")Object.assign(MPA_TRANSLATIONS,{
  "Futa namba zilizochaguliwa":"Remove selected numbers",
  "Namba zimeondolewa kwenye SMS hii.":"Numbers removed from this SMS.",
- "Chagua namba za kuondoa.":"Select numbers to remove.",
- "Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.":"Deletion was not confirmed online; numbers remain. Try again.",
- "Namba na mteja wamefutwa kabisa ✓":"Numbers and customers permanently deleted ✓",
- "Namba imeondolewa kwenye SMS hii; haikuwa imehifadhiwa kwenye Wateja.":"Number removed from this SMS; it was not saved in Customers."
+ "Chagua namba za kuondoa.":"Select numbers to remove."
 });
 let v99SmsRecipients=[],v99SmsSelected=new Set();
-// V126: customer tombstones persist online; native contacts and sale/debt history stay untouched.
-let v126SmsBusy=false,v126CustomerBusy=false;
-function v126PhoneKey(phone){const d=String(phone||"").replace(/\D/g,"");return d.length>=9?d.slice(-9):d}
-async function v126DeleteCustomers(ids){
- if(v126CustomerBusy||!authProfile||!sbClient||navigator.onLine===false)return {ok:false};
- const beforeIds=[...deletedCustomerIds],beforeCustomers=[...customers];
- v126CustomerBusy=true;
- try{
-  deletedCustomerIds=[...new Set([...deletedCustomerIds,...ids.map(String)])];
-  let st;try{st=await saveCloudState()}catch(e){st={ok:false,error:e}}
-  if(!st?.ok){deletedCustomerIds=beforeIds;customers=beforeCustomers;return {ok:false,error:st?.error}}
-  customers=customers.filter(c=>!deletedCustomerIds.includes(String(c.id)));
-  renderLists();return {ok:true};
- }finally{v126CustomerBusy=false}
-}
-async function v125removeSmsPhones(phones){
- if(v126SmsBusy||!isRealAdmin())return 0;
- const keys=new Set(phones.map(v126PhoneKey).filter(Boolean));
- const matches=p=>keys.has(v126PhoneKey(p));
- const count=v99SmsRecipients.filter(c=>matches(c.phone)).length;
- if(!count)return 0;
- const ids=customers.filter(c=>matches(c.phone)).map(c=>String(c.id));
- v126SmsBusy=true;
- try{
-  if(ids.length){const st=await v126DeleteCustomers(ids);if(!st.ok){toast("Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.");return 0}}
-  v99SmsRecipients=v99SmsRecipients.filter(c=>!matches(c.phone));
-  for(const phone of [...v99SmsSelected])if(matches(phone))v99SmsSelected.delete(phone);
-  v112renderSmsRecipients();
-  toast(ids.length?"Namba na mteja wamefutwa kabisa ✓":"Namba imeondolewa kwenye SMS hii; haikuwa imehifadhiwa kwenye Wateja.");
-  return count;
- }finally{v126SmsBusy=false}
+// Composer-only removal; phone contacts and persisted customers remain untouched.
+function v125removeSmsPhones(phones){
+ const remove=new Set(phones);if(!remove.size)return 0;
+ const before=v99SmsRecipients.length;
+ v99SmsRecipients=v99SmsRecipients.filter(c=>!remove.has(c.phone));
+ for(const phone of remove)v99SmsSelected.delete(phone);
+ const count=before-v99SmsRecipients.length;
+ if(count){v112renderSmsRecipients();toast("Namba zimeondolewa kwenye SMS hii.")}
+ return count;
 }
 function v125deleteSelectedSms(){const phones=v99selectedPhones().map(c=>c.phone);if(!phones.length){toast("Chagua namba za kuondoa.");return 0}return v125removeSmsPhones(phones)}
 function v125rightSwipe(start,end){const dx=end.x-start.x,dy=Math.abs(end.y-start.y);return dx>=70&&dy<=35&&dx>dy*1.5}
@@ -3159,8 +3129,7 @@ function v98CustBar(){if(!v98SelMode)return "";const n=v98Sel.size;return `<div 
 function v98visibleCust(){const q=(document.getElementById("customerSearch")?.value||"").trim().toLowerCase();return customers.filter(c=>!q||String(c.name||"").toLowerCase().includes(q)||String(c.phone||"").toLowerCase().includes(q))}
 function v98exitSel(){v98SelMode=false;v98Sel.clear();renderLists()}
 function v98selAll(){const v=v98visibleCust();const all=v.every(c=>v98Sel.has(String(c.id)));v.forEach(c=>all?v98Sel.delete(String(c.id)):v98Sel.add(String(c.id)));renderLists()}
-async function v98delSel(){const ids=[...v98Sel],n=ids.length;if(!n)return;if(!confirm(translateText("Futa wateja")+" "+n+"?"))return;
- return runOnce("customer-delete",async()=>{const st=await v126DeleteCustomers(ids);if(!st.ok){toast("Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.");return st}v98SelMode=false;v98Sel.clear();renderLists();toast(n+" "+translateText("wateja wamefutwa ✓"));return st});}
+async function v98delSel(){const n=v98Sel.size;if(!n)return;if(!confirm(translateText("Futa wateja")+" "+n+"?"))return;customers=customers.filter(c=>!v98Sel.has(String(c.id)));v98SelMode=false;v98Sel.clear();renderLists();const st=await saveCloudState().catch(()=>({ok:false}));toast(n+" "+translateText("wateja wamefutwa ✓")+(st&&st.ok===false?" • sync itajaribiwa tena":""))}
 function v98editCust(id){const c=customers.find(x=>String(x.id)===String(id));if(!c)return;
  v94modal(`<div class="modalhead"><h2>${translateText("Hariri mteja")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
  <div class="field"><label>${translateText("Jina")}</label><input id="v98cN" value="${esc(c.name||"")}"></div>
@@ -3353,5 +3322,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=126"></script></body>
+</script><script src="online-support.js?v=122"></script></body>
 </html>

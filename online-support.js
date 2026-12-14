@@ -1,6 +1,6 @@
 const v111Schema={sales:true,products:true,wholesale:true},v111PageSize=500;
 function v111MissingColumn(e,name){return ['42703','PGRST204'].includes(String(e?.code||''))&&String(e?.message||'').includes(name);}
-const V108_FIELDS=['deletedCustomerIds','products','sales','customers','expenses','movements','notifications','stockRequests','stores','branches','users','monthlyGoals','goalTarget','activeBranch','storeName','fontSize','imageVersions','smsAutomation','deletedSaleIds','deletedExpenseIds','deletedProductIds','deletedUserIds'];
+const V108_FIELDS=['products','sales','customers','expenses','movements','notifications','stockRequests','stores','branches','users','monthlyGoals','goalTarget','activeBranch','storeName','fontSize','imageVersions','smsAutomation','deletedSaleIds','deletedExpenseIds','deletedProductIds','deletedUserIds'];
 let v108Queue=[],v108Cursors={},v108StateAt='',v108LastRefresh=0,v108RefreshPromise=null,v110Legacy=null;
 const v108Copy=x=>JSON.parse(JSON.stringify(x));
 function v108MergeRows(remote,local){const m=new Map(remote.map(x=>[String(x.supabaseId||x.id),x]));for(const x of local)m.set(String(x.supabaseId||x.id),x);return [...m.values()];}
