@@ -124,3 +124,5 @@ Object.assign(MPA_TRANSLATIONS,{
 "Alama za vidole au sura: Imewashwa (gusa kuzima)":"Fingerprint or face: On (tap to turn off)","Alama za vidole au sura: Imezimwa (gusa kuwasha)":"Fingerprint or face: Off (tap to turn on)","Alama za vidole au sura imezimwa ✓":"Fingerprint or face turned off ✓","Zima alama za vidole au sura kwa akaunti hii kwenye kifaa hiki?":"Turn off fingerprint or face for this account on this device?","Alama za vidole au sura":"Fingerprint or face",
 "Uamuzi haujahifadhiwa; ombi limerudi kwenye orodha, jaribu tena.":"Decision was not saved; the request is back in the list, try again."
 });
+
+Object.assign(MPA_TRANSLATIONS,{"Namba imehifadhiwa kwenye Wateja ✓":"Number saved to Customers ✓","Namba haijahifadhiwa mtandaoni; itatumika kwa SMS hii tu. Jaribu tena ukiwa na mtandao.":"Number was not saved online; it will be used for this SMS only. Try again when online.","Badilisha bidhaa":"Change product","Chagua":"Choose","Contact hii haina namba ya simu.":"This contact has no phone number.","Mkumbushe mteja":"Remind customer","Mkumbushe":"Remind","Kiasi alicholeta":"Amount brought"});
