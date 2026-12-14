@@ -225,7 +225,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
       <button class="quick" onclick="showPage('customers',null)"><div class="qi" style="background:#e9edff">👥</div><span>Wateja</span></button>
       <button class="quick" onclick="showPage('products',null)"><div class="qi" style="background:#fff4d9">📒</div><span>Bidhaa</span></button>
       <button class="quick" onclick="openOnlineSale()"><div class="qi" style="background:#e5faec">🛒</div><span>Uza online</span></button>
-      <button class="quick" onclick="showPage('reports',null)"><div class="qi" style="background:#ffe9ea">🔄</div><span>Ripoti</span></button>
+      <button class="quick" onclick="showPage('layaway',null)"><div class="qi" style="background:#ffe9ea">🔄</div><span>Ripoti</span></button>
       <button class="quick" onclick="showPage('expenses',null)"><div class="qi" style="background:#faeaff">🧾</div><span>Matumizi</span></button>
       <button class="quick" onclick="showPage('reports',null)"><div class="qi" style="background:#fff0df">📈</div><span>Uchambuzi</span></button>
       <button class="quick" onclick="showPage('sales',null)"><div class="qi" style="background:#f0f0f0">🎥</div><span>Mauzo</span></button>
@@ -332,6 +332,18 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
     <div class="sectiontitle">Wateja</div>
     <div class="card"><div class="field"><input id="customerSearch" autocomplete="off" placeholder="🔍 Tafuta mteja: jina au namba" oninput="renderLists()"></div><div class="two"><div class="field"><label>Jina</label><input id="cName" placeholder="Jina la mteja"></div><div class="field"><label>Namba</label><input id="cPhone" placeholder="07..."></div></div><div class="two"><button class="btn blue" onclick="addCustomer()">Ongeza mteja</button><button class="btn" type="button" onclick="openCustomerContacts()">📇 Contacts</button></div></div>
     <div id="customerList" class="card"></div>
+  </section>
+
+  <section id="layaway" class="page">
+    <div class="sectiontitle">Malipo kidogokidogo</div>
+    <div class="card">
+      <div class="two"><div class="field"><label for="v127Name">Jina la mteja</label><input id="v127Name" autocomplete="off" placeholder="Jina la mteja"></div><div class="field"><label for="v127Phone">Namba ya simu</label><input id="v127Phone" inputmode="tel" autocomplete="off" placeholder="07..."></div></div>
+      <div class="field"><label for="v127Product">Bidhaa anayolipia</label><input id="v127ProductSearch" autocomplete="off" placeholder="🔍 Tafuta bidhaa" oninput="v127FillProducts()" style="margin-bottom:8px"><select id="v127Product" onchange="v127Preview()"></select></div>
+      <div class="two"><div class="field"><label for="v127Qty">Idadi</label><input id="v127Qty" type="text" inputmode="numeric" placeholder="1" oninput="v127Preview()"></div><div class="field"><label>Bei yote</label><div id="v127Total" data-runtime-copy style="padding:13px 0;font-weight:800">—</div></div></div>
+      <div class="two"><div class="field"><label for="v127First">Kiasi alichoanzia</label><input id="v127First" data-money="1" type="text" inputmode="numeric" placeholder="Mfano 20,000"></div><div class="field"><label for="v127Daily">Kiasi cha kila siku</label><input id="v127Daily" data-money="1" type="text" inputmode="numeric" placeholder="Mfano 5,000"></div></div>
+      <button class="btn blue" type="button" style="width:100%;padding:16px" onclick="v127AddPlan()">Hifadhi mpango</button>
+    </div>
+    <div id="v127List" data-runtime-copy></div>
   </section>
 
   <section id="reports" class="page">
@@ -453,7 +465,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
       <div class="settings-group-title">USALAMA</div>
       <div class="settings-ios-list">
         <button onclick="openPinModal()"><span class="setting-icon" style="background:#111">✕</span><span class="setting-main">Badilisha kuingia kwa Admin</span><b>›</b></button>
-        <button onclick="enableBiometric()"><span class="setting-icon" style="background:#999">♧</span><span class="setting-main">Wezesha alama za vidole au sura</span><b>›</b></button>
+        <button onclick="v127ToggleBiometric()"><span class="setting-icon" style="background:#999">♧</span><span class="setting-main" id="v127BioLabel" data-runtime-source="Alama za vidole au sura">Alama za vidole au sura</span><b>›</b></button>
       </div>
       <div class="settings-group-title">MSAADA</div>
       <div class="settings-ios-list">
@@ -573,11 +585,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=122"></script>
+<script src="translations.js?v=127"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V125";
+const MPA_APP_VERSION = "V126-SMS";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -672,6 +684,7 @@ let authProfile=null, loginRole="user", productTab="all", selectedStockId=null, 
 // M-P-A V21: Supabase is the ONLY persistent application datastore.
 let snapshotProducts=[];const v104q=a=>(Array.isArray(a)?a:[]).map(x=>x&&Number(x.qty)<0?{...x,qty:0}:x);
 let imageVersions={};const mpaImageCache=new Map();
+let deletedCustomerIds=[];
 let products=[], sales=[], customers=[], expenses=[], movements=[], notifications=[], stockRequests=[];
 let stores=[];
 let goalTarget=10000000, monthlyGoals={}, branches=[], activeBranch="", storeName="Micky Phone Accessories", language=readLanguagePreference(), fontSize=100;
@@ -747,7 +760,7 @@ async function syncProductsFromSupabase({silent=false}={}){
  try{
   // V58: Soma taarifa nyepesi za bidhaa kwanza. image_url inaweza kuwa picha ya Base64 kubwa
   // na kuifanya query nzima iishe kwa statement timeout. Picha zinasomwa kwa maombi tofauti.
-  let deltaCursor=v111Schema.products?v108Cursors.products:null;const rows=[];const removedIds=new Set(); const pageSize=1000; let pageFrom=0; let totalReceived=0;
+  let deltaCursor=v111Schema.products?v108Cursors.products:null;{const t=deltaCursor?new Date(deltaCursor).getTime():NaN;if(Number.isFinite(t))deltaCursor=new Date(t-900000).toISOString();}const rows=[];const removedIds=new Set(); const pageSize=1000; let pageFrom=0; let totalReceived=0;
   // V61: read the visible row count under the same authenticated/RLS context.
   // This helps distinguish incomplete pagination from rows hidden by RLS.
   let expectedRemoteCount=null;
@@ -1054,7 +1067,7 @@ async function loadCloudState({preserveSales=false}={}){
  if(!sbClient||!authProfile)return {ok:false,skipped:true};
  try{
     // V88 Egress: usipakue products/sales ndani ya app-state; majedwali yake ndiyo chanzo.
-  const keys=["deletedSaleIds","deletedExpenseIds","deletedProductIds","deletedUserIds","customers","expenses","movements","notifications","stockRequests","branches","stores","users","goalTarget","monthlyGoals","activeBranch","storeName","fontSize","imageVersions","smsAutomation"];
+  const keys=["deletedSaleIds","deletedExpenseIds","deletedProductIds","deletedUserIds","deletedCustomerIds","customers","expenses","movements","notifications","stockRequests","branches","stores","users","goalTarget","monthlyGoals","activeBranch","storeName","fontSize","imageVersions","smsAutomation"];
   // V108 normalized sales only; never download a second complete history in app-state.
   const {data:row,error}=await sbClient.from("mpa_app_state").select("updated_at,"+keys.map(k=>k+":payload->"+k).join(",")).eq("scope",cloudStateScope).maybeSingle();
   if(error)throw error;
@@ -1075,7 +1088,8 @@ async function loadCloudState({preserveSales=false}={}){
    // za zamani kila refresh. Inahifadhiwa tu kama akiba endapo jedwali la products halipatikani kabisa.
    if(Array.isArray(st.products))snapshotProducts=st.products;
    mergeImageVersions(st.imageVersions);
-   customers=Array.isArray(st.customers)?st.customers:[];
+   deletedCustomerIds=Array.isArray(st.deletedCustomerIds)?st.deletedCustomerIds.map(String):[];
+   customers=(Array.isArray(st.customers)?st.customers:[]).filter(c=>!deletedCustomerIds.includes(String(c.id)));
    if(Array.isArray(st.stores))stores=st.stores;
    expenses=Array.isArray(st.expenses)?st.expenses.filter(x=>!deletedExpenseIds.includes(String(x.id))):[];
    movements=Array.isArray(st.movements)?st.movements:[];
@@ -1112,7 +1126,7 @@ async function loadCloudState({preserveSales=false}={}){
 }
 // V79: Read/write only the parts of the shared app-state that are needed. Product photos already
 // stored in the products table are not copied into every save, which made saves time out on phones.
-const MPA_STATE_MERGE_SELECT="customers:payload->customers,branches:payload->branches,stores:payload->stores,activeBranch:payload->activeBranch,storeName:payload->storeName,fontSize:payload->fontSize,updated_at,expenses:payload->expenses,movements:payload->movements,deletedUserIds:payload->deletedUserIds,deletedProductIds:payload->deletedProductIds,deletedSaleIds:payload->deletedSaleIds,deletedExpenseIds:payload->deletedExpenseIds,stockRequests:payload->stockRequests,notifications:payload->notifications,monthlyGoals:payload->monthlyGoals,users:payload->users,imageVersions:payload->imageVersions,smsAutomation:payload->smsAutomation";
+const MPA_STATE_MERGE_SELECT="deletedCustomerIds:payload->deletedCustomerIds,customers:payload->customers,branches:payload->branches,stores:payload->stores,activeBranch:payload->activeBranch,storeName:payload->storeName,fontSize:payload->fontSize,updated_at,expenses:payload->expenses,movements:payload->movements,deletedUserIds:payload->deletedUserIds,deletedProductIds:payload->deletedProductIds,deletedSaleIds:payload->deletedSaleIds,deletedExpenseIds:payload->deletedExpenseIds,stockRequests:payload->stockRequests,notifications:payload->notifications,monthlyGoals:payload->monthlyGoals,users:payload->users,imageVersions:payload->imageVersions,smsAutomation:payload->smsAutomation";
 const MPA_STATE_LIVE_SELECT="updated_at,notifications:payload->notifications,stockRequests:payload->stockRequests,users:payload->users,deletedUserIds:payload->deletedUserIds,imageVersions:payload->imageVersions";
 function isInlineImage(v){return /^data:/i.test(String(v||""))}
 function stateProductsForSave(list){return (Array.isArray(list)?list:[]).map(({imageLoaded,__syncedImage,...rest})=>isInlineImage(rest.image)?{...rest,image:"",imageInTable:true}:rest)}
@@ -1129,6 +1143,7 @@ async function saveCloudState(){
     const latest=await sbClient.from("mpa_app_state").select(MPA_STATE_MERGE_SELECT).eq("scope",cloudStateScope).maybeSingle();
     if(latest.error)throw latest.error;
     const remoteState=(latest.data&&typeof latest.data==="object")?latest.data:{};
+    deletedCustomerIds=[...new Set([...deletedCustomerIds,...(Array.isArray(remoteState.deletedCustomerIds)?remoteState.deletedCustomerIds.map(String):[])])];
     // Keep deletion tombstones from both the current tab and the latest cloud row.
     deletedUserIds=[...new Set([...deletedUserIds,...(Array.isArray(remoteState.deletedUserIds)?remoteState.deletedUserIds.map(String):[])])];
     deletedProductIds=[...new Set([...deletedProductIds,...(Array.isArray(remoteState.deletedProductIds)?remoteState.deletedProductIds.map(String):[])])];
@@ -1153,8 +1168,10 @@ async function saveCloudState(){
     const queuedMoves=new Set(v108Queue.flatMap(o=>o.movements||[]).map(m=>String(m.id)));
     const safeExpenses=v108MergeRows(remoteState.expenses||[],expenses.filter(e=>!queuedExpenses.has(String(e.id)))).filter(e=>!queuedExpenses.has(String(e.id))&&!deletedExpenseIds.includes(String(e.id)));
     const safeMoves=v108MergeRows(remoteState.movements||[],movements.filter(m=>!queuedMoves.has(String(m.id))));
-    const payload={customers,expenses:safeExpenses,movements:safeMoves,notifications:notifications.slice(0,200),stockRequests:snapshotStockRequests(stockRequests),users:safeUsers,goalTarget:currentGoalTarget(),monthlyGoals,branches,stores,activeBranch,storeName,fontSize,deletedSaleIds,deletedExpenseIds,deletedProductIds,deletedUserIds,imageVersions,smsAutomation};
+    const payload={customers,deletedCustomerIds,expenses:safeExpenses,movements:safeMoves,notifications:notifications.slice(0,200),stockRequests:snapshotStockRequests(stockRequests),users:safeUsers,goalTarget:currentGoalTarget(),monthlyGoals,branches,stores,activeBranch,storeName,fontSize,deletedSaleIds,deletedExpenseIds,deletedProductIds,deletedUserIds,imageVersions,smsAutomation};
     v111ProtectUnchangedState(payload,remoteState);
+    payload.customers=payload.customers.filter(c=>!deletedCustomerIds.includes(String(c.id)));
+    customers=payload.customers;
     // Add a unique token for read-after-write verification.
     const stamp=now().toISOString()+"-"+Math.random().toString(36).slice(2,10);
     payload.__mpaWriteToken=stamp;
@@ -1163,13 +1180,13 @@ async function saveCloudState(){
     // observe another device's newer write after this write had already succeeded.
     const stateRow={scope:cloudStateScope,payload,updated_by:authProfile.id,updated_at:now().toISOString()};
     const writeQuery=latest.data?.updated_at?sbClient.from("mpa_app_state").update(stateRow).eq("scope",cloudStateScope).eq("updated_at",latest.data.updated_at):sbClient.from("mpa_app_state").upsert(stateRow,{onConflict:"scope"});
-    const {data:writtenRow,error:writeError}=await writeQuery.select("updated_at,__mpaWriteToken:payload->>__mpaWriteToken,deletedUserIds:payload->deletedUserIds").maybeSingle();
+    const {data:writtenRow,error:writeError}=await writeQuery.select("updated_at,__mpaWriteToken:payload->>__mpaWriteToken,deletedUserIds:payload->deletedUserIds,deletedCustomerIds:payload->deletedCustomerIds").maybeSingle();
     if(writeError)throw writeError;
     if(!writtenRow)throw new Error("Supabase haikurudisha rekodi iliyohifadhiwa; hifadhi haijathibitishwa.");
     const saved=writtenRow;
     const savedToken=String(saved?.__mpaWriteToken||"");
     const savedDeletedUsers=Array.isArray(saved?.deletedUserIds)?saved.deletedUserIds.map(String):[];
-    if(savedToken===stamp && deletedUserIds.every(id=>savedDeletedUsers.includes(String(id)))){v111CaptureStateBase(payload);return {ok:true,attempt};}
+    if(savedToken===stamp && deletedUserIds.every(id=>savedDeletedUsers.includes(String(id))) && deletedCustomerIds.every(id=>(saved.deletedCustomerIds||[]).map(String).includes(String(id)))){v111CaptureStateBase(payload);return {ok:true,attempt};}
     lastError=new Error("Hifadhi imeandikwa lakini taarifa imebadilishwa na tab/kifaa kingine kabla ya uthibitisho (jaribio "+attempt+"/3).");
    }catch(e){
     lastError=e;
@@ -1589,7 +1606,7 @@ function markSessionActivity(){if(authProfile&&!sessionLoginDay)sessionLoginDay=
 async function lockSession(){
  const role=authProfile?.role||loginRole;v111ResetSessionCache();authProfile=null;sessionLoginDay=null;clearLoginDay();
  if(mpaRealtimeChannel){sbClient?.removeChannel(mpaRealtimeChannel);mpaRealtimeChannel=null;}
- products=[];sales=[];customers=[];expenses=[];notifications=[];movements=[];users=[];snapshotProducts=[];onlineCart.clear();saleCart=[];document.getElementById('onlineCustomer').value='';document.getElementById('onlinePhone').value='';
+ products=[];sales=[];customers=[];deletedCustomerIds=[];expenses=[];notifications=[];movements=[];users=[];snapshotProducts=[];onlineCart.clear();saleCart=[];document.getElementById('onlineCustomer').value='';document.getElementById('onlinePhone').value='';
  document.querySelectorAll('.modalback').forEach(x=>x.classList.remove('show'));closeSaleImage();
  document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';document.getElementById('password').value='';setLogin(role);
  try{await sbClient?.auth.signOut({scope:'local'})}catch(e){};toast('Tafadhali ingia tena; siku mpya imeanza.');
@@ -1783,15 +1800,16 @@ async function submitStockRequest({type,product,qty=0,note="",changes=null,befor
 function stockRequestText(r){if(r.type==="create"){const c=r.changes||{};return translateText("Bidhaa mpya")+": "+esc(c.name||r.productName||"")+"<br>"+translateText("Idadi")+": "+esc(String(c.qty??r.qty??0))+" • "+translateText("Bei ya kuuza")+": "+money(c.price||0)+"<br>"+translateText("Bei ya jumla")+": "+(c.wholesalePrice?money(c.wholesalePrice):"—")+(c.category?"<br>"+translateText("Kategoria")+": "+esc(c.category):"")}if(r.type==="add")return translateText("Ongeza stock")+" +"+r.qty;if(r.type==="remove")return translateText("Punguza stock")+" -"+r.qty;const lab={name:"Jina",category:"Kategoria",buy:"Bei ya kununua",price:"Bei ya kuuza",wholesalePrice:"Bei ya jumla",image:"Picha"};return Object.keys(r.changes||{}).map(k=>k==="image"?translateText("Picha mpya"):translateText(lab[k]||k)+": "+esc(String(k==="buy"||k==="price"||k==="wholesalePrice"?money(r.before?.[k]):r.before?.[k]??""))+" → "+esc(String(k==="buy"||k==="price"||k==="wholesalePrice"?money(r.changes[k]):r.changes[k]))).join("<br>")}
 function openStockRequest(id){const r=stockRequests.find(x=>String(x.id)===String(id));if(r&&isRealAdmin()&&r.status==="pending"){openRequestReview(r);return}showPage("notifications",null);renderStockRequests();setTimeout(()=>{const el=document.querySelector(`[data-request-id="${CSS.escape(String(id))}"]`);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid #f59e0b"}},80)}
 function openRequestReview(r){let m=document.getElementById("requestReviewModal");if(!m){m=document.createElement("div");m.id="requestReviewModal";m.className="modalback";m.style.zIndex=240;document.body.appendChild(m)}const p=products.find(x=>String(x.id)===String(r.productId)||String(x.supabaseId)===String(r.productId));const img=(r.changes&&r.changes.image)||p?.image;m.innerHTML=`<div class="modal"><div class="modalhead"><h2>${translateText("Ombi la mabadiliko")}</h2><button class="close" onclick="closeModal('requestReviewModal')">×</button></div>${img?`<img src="${esc(img)}" alt="" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:10px">`:""}<div class="card" style="padding:12px"><b>${esc(r.productName||"")}</b><div class="muted">${translateText("Idadi ya sasa")}: ${esc(String(p?.qty??"-"))}</div><div style="margin:10px 0;font-size:16px">${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn green" style="flex:1" onclick="reviewDecide('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn red" style="flex:1" onclick="reviewDecide('${esc(r.id)}',false)">${translateText("Kataa")}</button></div></div>`;m.classList.add("show")}
-async function reviewDecide(id,ok){closeModal("requestReviewModal");const res=await decideStockRequest(id,ok);if(res&&res.ok===false&&!res.busy){const r=stockRequests.find(x=>String(x.id)===String(id));if(r&&r.status==="pending")openRequestReview(r)}}
+const v127Deciding=new Set();
+function reviewDecide(id,ok){v127Decide(id,ok)}
 let seenRequestIds=null;
 function announceNewRequests(){if(!isRealAdmin())return;const pend=stockRequests.filter(r=>r.status==="pending");if(seenRequestIds===null){seenRequestIds=new Set(pend.map(r=>String(r.id)));return}for(const r of pend){if(seenRequestIds.has(String(r.id)))continue;seenRequestIds.add(String(r.id));if(r.user===currentUser())continue;if(Date.now()-mpaLastAlertAt<6000)continue;playNotificationSignal();if(document.hidden||mpaPreferOsAlert()){showSystemNotification({id:"req-"+r.id,title:"Ombi la bidhaa: "+(r.productName||""),detail:"Gusa kuthibitisha au kukataa"});continue}mpaLastAlertAt=Date.now();const n=document.getElementById("notice");if(n){n.style.display="flex";n.innerHTML=`<div class="notice-inner" role="button" onclick="openStockRequest('${esc(r.id)}')"><img class="notice-logo" src="logo.png" alt="M-P-A"><div class="notice-copy"><div class="notice-title">${esc(translateText("Ombi la bidhaa")+": "+(r.productName||""))}</div><div class="notice-detail">${esc(r.user||"")}</div></div><div class="notice-bell">🔔</div></div>`;requestAnimationFrame(()=>n.classList.add("show"));clearTimeout(n._timer);n._timer=setTimeout(()=>n.classList.remove("show"),6000)}updateNotifDot()}}
 function renderStockRequests(){announceNewRequests();
  const el=document.getElementById("stockRequestList");if(!el)return;
- const admin=isRealAdmin();const list=stockRequests.filter(r=>admin?r.status==="pending":r.user===currentUser()).slice(0,30);
+ const admin=isRealAdmin();const list=stockRequests.filter(r=>admin?(r.status==="pending"&&!v127Deciding.has(String(r.id))):r.user===currentUser()).slice(0,30);
  if(!list.length){el.innerHTML="";return}
  const st={pending:"Inasubiri Admin",approved:"Imekubaliwa",rejected:"Imekataliwa"};
- el.innerHTML=`<div class="row sectiontitle"><span>${translateText(admin?"Maombi ya kuthibitisha":"Maombi yangu")}</span></div><div class="card">`+list.map(r=>`<div class="tableitem" data-request-id="${esc(r.id)}"><div ${admin?`onclick="openStockRequest('${esc(r.id)}')" style="cursor:pointer;flex:1"`:""}><b>${esc(r.productName||"")}</b><div>${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${admin?`<button class="btn small green" onclick="decideStockRequest('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn small red" onclick="decideStockRequest('${esc(r.id)}',false)">${translateText("Kataa")}</button>`:`<small>${translateText(st[r.status]||r.status)}</small>`}</div></div>`).join("")+`</div>`;
+ el.innerHTML=`<div class="row sectiontitle"><span>${translateText(admin?"Maombi ya kuthibitisha":"Maombi yangu")}</span></div><div class="card">`+list.map(r=>`<div class="tableitem" data-request-id="${esc(r.id)}"><div ${admin?`onclick="openStockRequest('${esc(r.id)}')" style="cursor:pointer;flex:1"`:""}><b>${esc(r.productName||"")}</b><div>${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${admin?`<button class="btn small green" onclick="v127Decide('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn small red" onclick="v127Decide('${esc(r.id)}',false)">${translateText("Kataa")}</button>`:`<small>${translateText(st[r.status]||r.status)}</small>`}</div></div>`).join("")+`</div>`;
 }
 async function decideStockRequest(id,approve){
  return runOnce("stock-request-"+id,async()=>{
@@ -1821,9 +1839,9 @@ async function decideStockRequest(id,approve){
   if(r.type==="create"&&r.changes&&r.changes.image)r.changes={...r.changes,image:""};
   r.status=approve?"approved":"rejected";r.decidedBy=currentUser();r.updatedAt=now().toISOString();
   const persisted=await saveCloudState();
-  if(!persisted?.ok){Object.assign(r,previous);toast("Uamuzi haujahifadhiwa; jaribu tena. Bidhaa iliyothibitishwa haitabadilishwa mara mbili.");renderStockRequests();return {ok:false};}
+  if(!persisted?.ok){Object.assign(r,previous);toast("Uamuzi haujahifadhiwa; ombi limerudi kwenye orodha, jaribu tena. Bidhaa iliyothibitishwa haitabadilishwa mara mbili.");renderStockRequests();return {ok:false};}
   notify((approve?"Ombi limekubaliwa: ":"Ombi limekataliwa: ")+(r.productName||""),"","notifications",r.id,{persist:false});
-  closeModal("requestReviewModal");showPage("notifications");toast(approve?"Mabadiliko yamethibitishwa ✓":"Ombi limekataliwa");render();renderStockRequests();return {ok:true};
+  toast(approve?"Mabadiliko yamethibitishwa ✓":"Ombi limekataliwa");scheduleRender();return {ok:true};
   }finally{buttons.forEach(b=>{b.disabled=false;});}
  });
 }
@@ -3012,18 +3030,43 @@ function v95phones(){const seen=new Set();return customers.map(c=>({name:c.name,
 if(typeof MPA_TRANSLATIONS!=="undefined")Object.assign(MPA_TRANSLATIONS,{
  "Futa namba zilizochaguliwa":"Remove selected numbers",
  "Namba zimeondolewa kwenye SMS hii.":"Numbers removed from this SMS.",
- "Chagua namba za kuondoa.":"Select numbers to remove."
+ "Chagua namba za kuondoa.":"Select numbers to remove.",
+ "Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.":"Deletion was not confirmed online; numbers remain. Try again.",
+ "Namba na mteja wamefutwa kabisa ✓":"Numbers and customers permanently deleted ✓",
+ "Namba imeondolewa kwenye SMS hii; haikuwa imehifadhiwa kwenye Wateja.":"Number removed from this SMS; it was not saved in Customers."
 });
 let v99SmsRecipients=[],v99SmsSelected=new Set();
-// Composer-only removal; phone contacts and persisted customers remain untouched.
-function v125removeSmsPhones(phones){
- const remove=new Set(phones);if(!remove.size)return 0;
- const before=v99SmsRecipients.length;
- v99SmsRecipients=v99SmsRecipients.filter(c=>!remove.has(c.phone));
- for(const phone of remove)v99SmsSelected.delete(phone);
- const count=before-v99SmsRecipients.length;
- if(count){v112renderSmsRecipients();toast("Namba zimeondolewa kwenye SMS hii.")}
- return count;
+// V126: customer tombstones persist online; native contacts and sale/debt history stay untouched.
+let v126SmsBusy=false,v126CustomerBusy=false;
+function v126PhoneKey(phone){const d=String(phone||"").replace(/\D/g,"");return d.length>=9?d.slice(-9):d}
+async function v126DeleteCustomers(ids){
+ if(v126CustomerBusy||!authProfile||!sbClient||navigator.onLine===false)return {ok:false};
+ const beforeIds=[...deletedCustomerIds],beforeCustomers=[...customers];
+ v126CustomerBusy=true;
+ try{
+  deletedCustomerIds=[...new Set([...deletedCustomerIds,...ids.map(String)])];
+  let st;try{st=await saveCloudState()}catch(e){st={ok:false,error:e}}
+  if(!st?.ok){deletedCustomerIds=beforeIds;customers=beforeCustomers;return {ok:false,error:st?.error}}
+  customers=customers.filter(c=>!deletedCustomerIds.includes(String(c.id)));
+  renderLists();return {ok:true};
+ }finally{v126CustomerBusy=false}
+}
+async function v125removeSmsPhones(phones){
+ if(v126SmsBusy||!isRealAdmin())return 0;
+ const keys=new Set(phones.map(v126PhoneKey).filter(Boolean));
+ const matches=p=>keys.has(v126PhoneKey(p));
+ const count=v99SmsRecipients.filter(c=>matches(c.phone)).length;
+ if(!count)return 0;
+ const ids=customers.filter(c=>matches(c.phone)).map(c=>String(c.id));
+ v126SmsBusy=true;
+ try{
+  if(ids.length){const st=await v126DeleteCustomers(ids);if(!st.ok){toast("Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.");return 0}}
+  v99SmsRecipients=v99SmsRecipients.filter(c=>!matches(c.phone));
+  for(const phone of [...v99SmsSelected])if(matches(phone))v99SmsSelected.delete(phone);
+  v112renderSmsRecipients();
+  toast(ids.length?"Namba na mteja wamefutwa kabisa ✓":"Namba imeondolewa kwenye SMS hii; haikuwa imehifadhiwa kwenye Wateja.");
+  return count;
+ }finally{v126SmsBusy=false}
 }
 function v125deleteSelectedSms(){const phones=v99selectedPhones().map(c=>c.phone);if(!phones.length){toast("Chagua namba za kuondoa.");return 0}return v125removeSmsPhones(phones)}
 function v125rightSwipe(start,end){const dx=end.x-start.x,dy=Math.abs(end.y-start.y);return dx>=70&&dy<=35&&dx>dy*1.5}
@@ -3129,7 +3172,8 @@ function v98CustBar(){if(!v98SelMode)return "";const n=v98Sel.size;return `<div 
 function v98visibleCust(){const q=(document.getElementById("customerSearch")?.value||"").trim().toLowerCase();return customers.filter(c=>!q||String(c.name||"").toLowerCase().includes(q)||String(c.phone||"").toLowerCase().includes(q))}
 function v98exitSel(){v98SelMode=false;v98Sel.clear();renderLists()}
 function v98selAll(){const v=v98visibleCust();const all=v.every(c=>v98Sel.has(String(c.id)));v.forEach(c=>all?v98Sel.delete(String(c.id)):v98Sel.add(String(c.id)));renderLists()}
-async function v98delSel(){const n=v98Sel.size;if(!n)return;if(!confirm(translateText("Futa wateja")+" "+n+"?"))return;customers=customers.filter(c=>!v98Sel.has(String(c.id)));v98SelMode=false;v98Sel.clear();renderLists();const st=await saveCloudState().catch(()=>({ok:false}));toast(n+" "+translateText("wateja wamefutwa ✓")+(st&&st.ok===false?" • sync itajaribiwa tena":""))}
+async function v98delSel(){const ids=[...v98Sel],n=ids.length;if(!n)return;if(!confirm(translateText("Futa wateja")+" "+n+"?"))return;
+ return runOnce("customer-delete",async()=>{const st=await v126DeleteCustomers(ids);if(!st.ok){toast("Ufutaji haujathibitishwa mtandaoni; namba zimebaki. Jaribu tena.");return st}v98SelMode=false;v98Sel.clear();renderLists();toast(n+" "+translateText("wateja wamefutwa ✓"));return st});}
 function v98editCust(id){const c=customers.find(x=>String(x.id)===String(id));if(!c)return;
  v94modal(`<div class="modalhead"><h2>${translateText("Hariri mteja")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
  <div class="field"><label>${translateText("Jina")}</label><input id="v98cN" value="${esc(c.name||"")}"></div>
@@ -3322,5 +3366,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=122"></script></body>
+</script><script src="online-support.js?v=127"></script></body>
 </html>
