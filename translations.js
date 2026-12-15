@@ -126,3 +126,5 @@ Object.assign(MPA_TRANSLATIONS,{
 });
 
 Object.assign(MPA_TRANSLATIONS,{"Namba imehifadhiwa kwenye Wateja ✓":"Number saved to Customers ✓","Namba haijahifadhiwa mtandaoni; itatumika kwa SMS hii tu. Jaribu tena ukiwa na mtandao.":"Number was not saved online; it will be used for this SMS only. Try again when online.","Badilisha bidhaa":"Change product","Chagua":"Choose","Contact hii haina namba ya simu.":"This contact has no phone number.","Mkumbushe mteja":"Remind customer","Mkumbushe":"Remind","Kiasi alicholeta":"Amount brought"});
+
+Object.assign(MPA_TRANSLATIONS,{"Usirudie mauzo haya kabla ya kuhakiki mauzo na stock; baadhi ya hatua huenda zimehifadhiwa.":"Do not repeat this sale before checking sales and stock; some steps may already have been saved.","Kuingia kwenye akaunti hakujathibitishwa. Ingia tena.":"Your account session is not verified. Sign in again.","Huduma haikurudisha sababu ya kosa.":"The service did not return the reason for the error."});

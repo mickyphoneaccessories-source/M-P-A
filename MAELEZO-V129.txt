@@ -1,0 +1,10 @@
+MPA V129 — sababu ya kosa la mauzo na toleo
+
+Toleo sasa linaonyesha V129 badala ya V126-SMS iliyobaki ndani ya V128.
+Sababu yote ya mauzo kukataliwa inabaki kwenye fomu; haifupishwi kwenye ujumbe wa juu pekee. Mauzo ya Ziada na malipo kidogokidogo pia yanaonyesha sababu.
+Huu si uthibitisho kwamba tatizo la huduma yako limekwisha. Hakuna SQL, ruhusa, stock au rekodi halisi iliyobadilishwa.
+Usitumie mauzo mapya ya majaribio kwenye duka lako. Ujumbe ukirudi katika kazi yako ya kawaida, tuma picha ya sababu iliyo chini ya fomu. Usirudie mauzo yaliyokataliwa kabla ya kuhakiki mauzo na stock.
+Kuhifadhi mauzo/stock bado ni hatua tofauti; hatua ya stock inaweza kuhifadhiwa hata mauzo yakikataliwa. Suluhisho la pamoja linahitaji kuthibitisha na kubadili huduma ya akaunti yako, si kubadili tovuti pekee.
+
+GitHub: pakia yaliyomo ya MPA-V129-GITHUB.zip pamoja na vendor/, si ZIP yenyewe. Hakuna SQL mpya. Sharti la bidhaa la V116 linabaki kwa duka lisiloliweka.
+Majaribio: 194 Node tests passed, 8 obsolete SQL skipped; Admin/User desktop/mobile mocked rejection and success. Live account and real phones unverified.

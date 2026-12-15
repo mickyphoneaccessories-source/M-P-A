@@ -14,6 +14,22 @@ function v109ProblemText(e){const code=String(e?.code||''),raw=String(e?.message
  else if(v108ConnectionFailure(e))text='Huduma haipatikani kwa sasa; kagua mtandao au huduma ya akaunti.';
  else text='Rekodi haijakubaliwa; kagua kosa kabla ya kujaribu tena.';
  return translateText(text)+(code?' ('+code+')':'')+(raw?' '+raw:'');}
+// V129: keep the service rejection visible in the form, not only the shortened toast.
+function v129SaleProblem(error,targetId,title="Mauzo hayajathibitishwa."){
+ const detail=v109ProblemText(error||{message:"Huduma haikurudisha sababu ya kosa."});
+ const warning=translateText("Usirudie mauzo haya kabla ya kuhakiki mauzo na stock; baadhi ya hatua huenda zimehifadhiwa.");
+ let out=document.getElementById(targetId);
+ if(targetId==="v127List"&&out){let box=document.getElementById("v127SaleProblem");if(!box){box=document.createElement("div");box.id="v127SaleProblem";box.setAttribute("role","alert");out.before(box);}out=box;}
+ if(out&&out.tagName!=="DIV"){
+  let box=document.getElementById(targetId+"Problem");
+  if(!box){box=document.createElement("div");box.id=targetId+"Problem";box.setAttribute("role","alert");out.parentElement.insertBefore(box,out);}
+  out=box;
+ }
+ if(out){out.hidden=false;out.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #e5b6b6;background:#fff1f1;color:#842222";out.textContent=translateText(title)+"\n"+detail+"\n"+warning;out.scrollIntoView({block:"nearest"});}
+ showNoticeBanner(translateText(title),detail,null,10000);
+ const notice=document.getElementById("notice");if(notice){const d=notice.querySelector(".notice-detail");if(d){d.style.whiteSpace="normal";d.style.overflowWrap="anywhere";}}
+ return detail;
+}
 function v109RefreshDetail(results){const e=Object.values(results).find(r=>r?.error)?.error;return e?v109ProblemText(e):translateText('Kagua mtandao au ingia tena.');}
 
 // V110: separate successful online read cache; never overwrite the legacy outbox.
@@ -127,7 +143,7 @@ async function v127Complete(id){return runOnce("v127-done-"+id,async()=>{if(!can
  const ex=await sbClient.from("sales").select("id").eq("id",plan.saleId).maybeSingle();if(ex.error){await unlock();toast(v109ProblemText(ex.error));v127Render(true);return {ok:false};}
  if(!ex.data){const p=v127Product(plan.productId);const stop=async msg=>{await unlock();toast(msg);v127Render(true);return {ok:false};};if(!p)return stop("Bidhaa hii haipo tena kwenye mfumo.");if(Number(p.qty||0)<Number(plan.qty))return stop(translateText("Stock haitoshi kutoa bidhaa hii. Ipo:")+" "+Number(p.qty||0));
   const order=v127BuildOrder(plan,p,user,now().toISOString(),dateKey(now())),before=p.qty;p.qty=Math.max(0,Number(p.qty||0)-Number(plan.qty));let r;try{r=await syncSaleToSupabase(order);}catch(e){r={ok:false,error:e};}
-  if(!r.ok){p.qty=before;await unlock();toast(translateText("Mauzo hayajathibitishwa.")+" "+v109ProblemText(r.error));v127Render(true);return {ok:false};}
+  if(!r.ok){p.qty=before;await unlock();v127Render(true);v129SaleProblem(r.error,"v127List");return {ok:false};}
   movements.unshift({id:crypto.randomUUID(),productId:p.id,type:"sale",qty:Number(plan.qty),user,note:"Mauzo • Malipo kidogokidogo",date:order.date});sales=newestSales([order,...sales.filter(x=>String(x.supabaseId||x.id)!==String(order.id))]);notify("Mauzo yamelipwa",plan.customer+" • "+money(plan.total),"sales",order.id);void saveAll({renderNow:false});}
  const done=await v127Mutate(s=>{const q=s.plans.find(x=>String(x.id)===String(id));if(q){q.status="done";q.doneAt=now().toISOString();delete q.releasingBy;delete q.releasingAt;}});
  if(!done.ok){toast("Mauzo yameingia ✓ ila mpango haujawekwa alama ya kukamilika. Gusa tena; mauzo hayatarudiwa.");v127Render(true);scheduleRender();return {ok:false,saleSaved:true};}

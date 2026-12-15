@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V128 • Micky Phone Accessories</title>
+<title>M-P-A V129 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -299,6 +299,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <div><strong>Jumla:</strong><strong id="saleGrandTotal">TZS 0</strong></div>
       </div>
       <div class="sale-payrow"><button id="saleUnpaid" class="sale-pay unpaid active" onclick="setSalePayment(false)">Haijalipwa</button><button id="salePaid" class="sale-pay paid" onclick="setSalePayment(true)">Imelipwa</button></div>
+      <div id="saleSaveProblem" role="alert" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;padding:14px;border-radius:12px;border:1px solid #e5b6b6;background:#fff1f1;color:#842222"></div>
       <button id="extraSaleButton" type="button" class="btn green" style="width:100%;margin-top:18px;padding:16px;font-size:17px;font-weight:900;border-radius:16px" onclick="v107openExtraSale()">＋ Mauzo ya Ziada</button>
       <button id="saveSaleButton" class="btn blue" style="width:100%;margin-top:10px;margin-bottom:105px;padding:16px;font-size:17px;font-weight:900;border-radius:16px" onclick="v104saveSaleClick()">Hifadhi Mauzo</button>
       </div>
@@ -587,11 +588,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=127"></script>
+<script src="translations.js?v=129"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V126-SMS";
+const MPA_APP_VERSION = "V129";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -959,7 +960,7 @@ function supabaseSaleRow(s){
  return {id:saleId,branch_id:branchId,customer_id:null,sold_by:authProfile?.id||null,sale_date:s.date||now().toISOString(),subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),total,paid:saleDebtBalance(s)<=0?1:0,debt:saleDebtBalance(s),payment_status:saleDebtBalance(s)<=0?'paid':(Number(s.amountPaid||0)>0?'partial':'unpaid'),notes:saleRecordNotes(s),created_at:s.recordedAt||s.date||now().toISOString()};
 }
 async function syncSaleToSupabase(s){
- if(!sbClient||!authProfile)return {ok:false,skipped:true};
+ if(!sbClient||!authProfile)return {ok:false,skipped:true,error:{code:"MPA_SESSION",message:"Kuingia kwenye akaunti hakujathibitishwa. Ingia tena."}};
  let saleId=null,saleCreated=false;
  try{
   const lines=(s.items||[]).map(item=>{const p=products.find(x=>x.id===item.productId);if(!p)throw new Error('Bidhaa haikupatikana kwenye mfumo.');return {item,p};});
@@ -1976,6 +1977,7 @@ function v114SaleDateNotice(){const el=document.getElementById("saleDate"),box=d
 function v114DatedExtraSale(order,day,today){if(day&&day!==today){order.businessDate=day;order.date=v109BusinessInstant(day)}else order.businessDate=today;return order}
 function openSaleEntry(){
  if(!can("sell")){toast("Huna ruhusa ya kuuza.");return}
+ document.getElementById("saleSaveProblem").hidden=true;
  saleCart=[];salePaid=true;
  document.getElementById("salesHistoryView").classList.add("hidden");document.getElementById("saleEntryView").classList.remove("hidden");
  salePriceMode="retail";document.getElementById("saleWholesaleSwitch").checked=false;
@@ -2053,10 +2055,10 @@ async function makeSale(){
   const oldQty=new Map();const oldMovements=[...movements];
   items.forEach(x=>{const p=products.find(y=>y.id===x.productId);oldQty.set(p.id,p.qty);p.qty=Math.max(0,Number(p.qty||0)-Number(x.qty||0));movements.unshift({id:crypto.randomUUID(),productId:p.id,type:"sale",qty:x.qty,user:currentUser(),note:"Mauzo",date:v109BusinessInstant(saleDate)})});
   const order={id:crypto.randomUUID(),items,productId:items[0].productId,product:items[0].product,qty:items[0].qty,price:items[0].price,discount,additionalCharges,total,subtotal,profit,customer,priceMode:salePriceMode,recordedAt,businessDate:saleDate,date:v109BusinessInstant(saleDate),user:currentUser(),paid:salePaid,note,customerPhone,amountPaid:salePaid?total:additionalCharges,initialAmountPaid:salePaid?total:additionalCharges,creditSale:!salePaid,debt:salePaid?0:Math.max(0,total-additionalCharges),payments:[],paymentMethod:salePaid?(window.v104PayMethod||"cash"):""};order.branchId=activeBranch||"";
-  let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;toast("Mauzo hayajahifadhiwa; jaribu tena ukiwa online.");return {ok:false,error:e};}
+  let saleSync;try{saleSync=await syncSaleToSupabase(order);}catch(e){for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;v129SaleProblem(e,"saleSaveProblem");return {ok:false,error:e};}
   if(!saleSync.ok){
    for(const [id,qty] of oldQty){const p=products.find(x=>x.id===id);if(p)p.qty=qty;}movements=oldMovements;
-   toast("Mauzo hayajathibitishwa. "+v109ProblemText(saleSync.error));return {ok:false,error:saleSync.error};
+   v129SaleProblem(saleSync.error,"saleSaveProblem");return {ok:false,error:saleSync.error};
   }
   order.pendingSync=false;
   sales.unshift(order);
@@ -3381,9 +3383,9 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
  await runOnce("extra-sale",async()=>{const b=document.getElementById("v107ExtraSave");if(b){b.disabled=true;b.textContent=translateText("Inahifadhi...")}
   const extraDay=document.getElementById("v107ExtraDate")?.value||dateKey(now());if(!v109ValidBusinessDay(extraDay)){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}toast("Chagua tarehe sahihi ya mauzo, si siku ya baadaye.");return {ok:false};}
   const order=v114DatedExtraSale(v107buildExtraSale(title,price,currentUser(),"cash",now().toISOString()),extraDay,dateKey(now()));order.branchId=activeBranch||"";
-  const r=await syncSaleToSupabase(order);if(!r.ok){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}toast("Mauzo ya ziada hayajathibitishwa. "+v109ProblemText(r.error));return {ok:false};}sales.unshift(order);sales=newestSales(sales);
+  const r=await syncSaleToSupabase(order);if(!r.ok){if(b){b.disabled=false;b.textContent=translateText("Hifadhi");}v129SaleProblem(r.error,"v107ExtraSave","Mauzo ya ziada hayajathibitishwa.");return {ok:false};}sales.unshift(order);sales=newestSales(sales);
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=127"></script></body>
+</script><script src="online-support.js?v=129"></script></body>
 </html>
