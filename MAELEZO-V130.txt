@@ -1,0 +1,9 @@
+MPA V130 — mauzo yaliyokataliwa kwa sababu ya tawi
+
+Sababu iliyoonekana kwenye fomu: (23503) sales_branch_id_fkey. Tawi lililochaguliwa kwenye "Maduka yangu Mengine" lipo kwenye orodha ya mfumo tu, halimo kwenye jedwali la matawi la huduma, kwa hiyo mauzo yaliyotumwa na alama yake yalikataliwa.
+V130 haitumi tena alama ya tawi kwenye mauzo; mauzo huhifadhiwa kama ya duka kuu, kama ilivyokuwa kabla ya kuchagua tawi. Orodha ya matawi na mauzo ya zamani hayajaguswa. Njia zote za mauzo (kawaida, Mauzo ya Ziada, malipo ya deni, kutoa bidhaa iliyolipiwa kidogokidogo) hutumia hifadhi hiyo moja.
+Hakuna SQL mpya, hakuna rekodi, stock wala ruhusa iliyobadilishwa kwenye akaunti.
+Kagua idadi ya bidhaa ulizojaribu kuuza wakati wa kosa (mf. Tv Solarmax nch 24, Tv globalstar nch 24): hatua ya stock hutangulia mauzo, hivyo idadi inaweza kuwa imepungua bila mauzo.
+
+GitHub: pakia yaliyomo ya MPA-V130-GITHUB.zip pamoja na vendor/, si ZIP yenyewe. Sharti la bidhaa la V116 linabaki kwa duka lisiloliweka.
+Majaribio: 196 Node tests passed, 8 obsolete SQL skipped; Admin/User desktop/mobile mocked sale with a selected branch against a service that enforces the branch reference. Live account and real phones unverified.

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V129 • Micky Phone Accessories</title>
+<title>M-P-A V130 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -588,11 +588,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=129"></script>
+<script src="translations.js?v=130"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V129";
+const MPA_APP_VERSION = "V130";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -950,14 +950,14 @@ function cashReceiptEntries(list){
 }
 function cashReceivedOn(list,day){return cashReceiptEntries(list).filter(r=>dateKey(r.date)===day).reduce((a,r)=>a+r.total,0)}
 function supabaseSaleRow(s){
- const branchId=(activeBranch&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(activeBranch)))?String(activeBranch):null;
+ // V130: matawi ya orodha yapo kwenye app state tu, hayamo kwenye jedwali la branches; kutuma id yake kulikataliwa na sales_branch_id_fkey (23503). Safu haitumwi kabisa ili mauzo ya zamani yasibadilishwe.
  const saleId=s.supabaseId||crypto.randomUUID();
  const total=Number(s.total||0);
  s.supabaseId=saleId;
  // M-P-A V22: Supabase's legacy `sales.paid` column may be numeric.
  // Store payment state as 1/0 instead of a JS boolean so numeric schemas
  // do not fail with 22P02 ("invalid input syntax for type numeric: \"true\"").
- return {id:saleId,branch_id:branchId,customer_id:null,sold_by:authProfile?.id||null,sale_date:s.date||now().toISOString(),subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),total,paid:saleDebtBalance(s)<=0?1:0,debt:saleDebtBalance(s),payment_status:saleDebtBalance(s)<=0?'paid':(Number(s.amountPaid||0)>0?'partial':'unpaid'),notes:saleRecordNotes(s),created_at:s.recordedAt||s.date||now().toISOString()};
+ return {id:saleId,customer_id:null,sold_by:authProfile?.id||null,sale_date:s.date||now().toISOString(),subtotal:Number(s.subtotal||0),discount:Number(s.discount||0),total,paid:saleDebtBalance(s)<=0?1:0,debt:saleDebtBalance(s),payment_status:saleDebtBalance(s)<=0?'paid':(Number(s.amountPaid||0)>0?'partial':'unpaid'),notes:saleRecordNotes(s),created_at:s.recordedAt||s.date||now().toISOString()};
 }
 async function syncSaleToSupabase(s){
  if(!sbClient||!authProfile)return {ok:false,skipped:true,error:{code:"MPA_SESSION",message:"Kuingia kwenye akaunti hakujathibitishwa. Ingia tena."}};
@@ -3387,5 +3387,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=129"></script></body>
+</script><script src="online-support.js?v=130"></script></body>
 </html>
