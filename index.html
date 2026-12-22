@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V130 • Micky Phone Accessories</title>
+<title>M-P-A V131 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -588,11 +588,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=130"></script>
+<script src="translations.js?v=131"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V130";
+const MPA_APP_VERSION = "V131";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -1812,42 +1812,10 @@ function renderStockRequests(){announceNewRequests();
  const admin=isRealAdmin();const list=stockRequests.filter(r=>admin?(r.status==="pending"&&!v127Deciding.has(String(r.id))):r.user===currentUser()).slice(0,30);
  if(!list.length){el.innerHTML="";return}
  const st={pending:"Inasubiri Admin",approved:"Imekubaliwa",rejected:"Imekataliwa"};
- el.innerHTML=`<div class="row sectiontitle"><span>${translateText(admin?"Maombi ya kuthibitisha":"Maombi yangu")}</span></div><div class="card">`+list.map(r=>`<div class="tableitem" data-request-id="${esc(r.id)}"><div ${admin?`onclick="openStockRequest('${esc(r.id)}')" style="cursor:pointer;flex:1"`:""}><b>${esc(r.productName||"")}</b><div>${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${admin?`<button class="btn small green" onclick="v127Decide('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn small red" onclick="v127Decide('${esc(r.id)}',false)">${translateText("Kataa")}</button>`:`<small>${translateText(st[r.status]||r.status)}</small>`}</div></div>`).join("")+`</div>`;
+ el.innerHTML=`<div class="row sectiontitle"><span>${translateText(admin?"Maombi ya kuthibitisha":"Maombi yangu")}</span></div><div class="card">`+list.map(r=>`<div class="tableitem" data-request-id="${esc(r.id)}"><div ${admin?`onclick="openStockRequest('${esc(r.id)}')" style="cursor:pointer;flex:1"`:""}><b>${esc(r.productName||"")}</b><div>${stockRequestText(r)}</div><div class="muted">${esc(r.user||"")} • ${niceDate(r.createdAt)} ${timeNow(r.createdAt)}${r.note?" • "+esc(r.note):""}</div>${admin&&v131Problems.has(String(r.id))?`<div role="alert" style="color:#b91c1c;font-size:13px;margin-top:6px">${esc(v131Problems.get(String(r.id)))}</div>`:""}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${admin?`<button class="btn small green" onclick="v127Decide('${esc(r.id)}',true)">${translateText("Thibitisha")}</button><button class="btn small red" onclick="v127Decide('${esc(r.id)}',false)">${translateText("Kataa")}</button>`:`<small>${translateText(st[r.status]||r.status)}</small>`}</div></div>`).join("")+`</div>`;
 }
-async function decideStockRequest(id,approve){
- return runOnce("stock-request-"+id,async()=>{
-  if(!isRealAdmin()){toast("Admin pekee.");return {ok:false}}
-  const r=stockRequests.find(x=>String(x.id)===String(id));if(!r||r.status!=="pending")return {ok:false};
-  const buttons=document.querySelectorAll(`[data-request-id="${CSS.escape(String(id))}"] button, #requestReviewModal .btn`);buttons.forEach(b=>{b.disabled=true;});
-  toast(approve?"Inathibitisha…":"Inakataa…");
-  try {
-  const p=products.find(x=>String(x.id)===String(r.productId)||String(x.supabaseId)===String(r.productId));
-  if(approve&&!r.productApplied){
-   if(r.type==="create"||r.type==="edit"){const priceCheck=v116ValidateProductPrices({...p,...(r.changes||{})});if(!priceCheck.ok){toast(priceCheck.error);return priceCheck;}}
-   if(r.type==="create"){const c=r.changes||{};if(!p){const np={...c,id:c.id||r.productId,supabaseId:c.id||r.productId,qty:Number(c.qty||0),createdAt:now().toISOString(),updatedAt:now().toISOString()};const remote=await syncProductToSupabase(np);if(!remote.ok){toast("Haijathibitishwa; Supabase haikupokea.");return remote}products.unshift(np);if(np.qty>0)movements.unshift({id:crypto.randomUUID(),productId:np.id,type:"add",qty:np.qty,user:r.user,note:"Stock ya kuanzia • "+translateText("imethibitishwa na")+" "+currentUser(),date:now().toISOString()});}}
-   else{
-   if(!p){toast("Bidhaa haijapatikana.");return {ok:false}}
-   const before=JSON.parse(JSON.stringify(p));
-   if(r.type==="remove"&&r.qty>p.qty){toast("Stock haitoshi kwa sasa.");return {ok:false}}
-   if(r.type==="add")p.qty+=r.qty;else if(r.type==="remove")p.qty=Math.max(0,Number(p.qty||0)-Number(r.qty||0));else Object.assign(p,r.changes||{});
-   p.updatedAt=now().toISOString();
-   const remote=await syncProductToSupabase(p);
-   if(!remote.ok){Object.assign(p,before);toast("Haijathibitishwa; Supabase haikupokea.");render();return remote}
-   if(r.type!=="edit")movements.unshift({id:crypto.randomUUID(),productId:p.id,type:r.type,qty:r.qty,user:r.user,note:(r.note||"")+" • "+translateText("imethibitishwa na")+" "+currentUser(),date:now().toISOString()});
-   }
-  }
-  if(approve)r.productApplied=true;
-  const previous={...r};
-  // Picha ya ombi la bidhaa mpya haihitajiki tena baada ya uamuzi (inapunguza ukubwa wa data).
-  if(r.type==="create"&&r.changes&&r.changes.image)r.changes={...r.changes,image:""};
-  r.status=approve?"approved":"rejected";r.decidedBy=currentUser();r.updatedAt=now().toISOString();
-  const persisted=await saveCloudState();
-  if(!persisted?.ok){Object.assign(r,previous);toast("Uamuzi haujahifadhiwa; ombi limerudi kwenye orodha, jaribu tena. Bidhaa iliyothibitishwa haitabadilishwa mara mbili.");renderStockRequests();return {ok:false};}
-  notify((approve?"Ombi limekubaliwa: ":"Ombi limekataliwa: ")+(r.productName||""),"","notifications",r.id,{persist:false});
-  toast(approve?"Mabadiliko yamethibitishwa ✓":"Ombi limekataliwa");scheduleRender();return {ok:true};
-  }finally{buttons.forEach(b=>{b.disabled=false;});}
- });
-}
+async function decideStockRequest(id,approve){return v131Decision(id,approve);}
+
 function resetProductModalButton(){const pq=document.getElementById("pQty");if(pq){pq.readOnly=false;pq.disabled=false;}const es=document.getElementById("editStockSection");if(es)es.style.display="none";const b=document.querySelector("#productModal .btn.blue");if(b){b.textContent=translateText(isRealAdmin()?"Hifadhi Bidhaa":"Omba Ruhusa kwa Admin");b.onclick=addProduct}}
 // ===== V81: Bidhaa zilizofutwa (active=false) — Admin anaweza kurudisha au kufuta kabisa =====
 let archivedProducts=[];
@@ -3387,5 +3355,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=130"></script></body>
+</script><script src="online-support.js?v=131"></script></body>
 </html>

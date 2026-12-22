@@ -1,0 +1,15 @@
+MPA V131 — Thibitisha/Kataa na idadi ya bidhaa
+
+Pakia yaliyomo ya MPA-V131-GITHUB.zip kwenye GitHub, pamoja na vendor/. Usiweke ZIP yenyewe. Hakikisha Settings inaonyesha V131.
+
+Sababu iliyothibitishwa kwenye majaribio ya V130: kusasishwa kwa orodha wakati bidhaa inahifadhiwa kunaacha uamuzi kwenye nakala ya ombi ambayo haipo tena kwenye orodha; uamuzi hauingii kwenye hifadhi ya pamoja. Pia idadi ya kifaa yenye taarifa za zamani iliweza kufuta idadi mpya ya mtandaoni.
+
+V131 husoma ombi la mtandaoni, huhifadhi hatua za ombi kwa ulinzi wa kifaa kingine, na huandika idadi juu ya bidhaa iliyopo sasa. Maombi yaliyokamilika hayarudi. Idadi iliyokwisha kuingia haitumwi tena wakati hatua ya mwisho inarudiwa. Kosa la huduma linaonekana kwenye ombi, si ujumbe wa muda tu.
+
+Usifunge ukurasa wakati uthibitishaji unaendelea. Ikiwa hatua ya bidhaa haina uthibitisho, mfumo hauirudii kimya kimya. Kagua idadi ya bidhaa na ombi kwanza. V131 haiwezi kubuni kama maombi ya zamani yaliyokwama yalibadilisha stock; usiyathibitishe tena kabla ya kuhakiki bidhaa.
+
+Hakuna SQL mpya. Hakuna mabadiliko kwenye akaunti yako yaliyofanywa hapa. Sharti la bei ya jumla la V116 linabaki kwa duka ambalo halijaliweka.
+
+205 majaribio yamepita, 8 ya SQL ya zamani yamerukwa. Kivinjari cha majaribio: Admin simu/kompyuta, idadi ya zamani, kusasishwa wakati wa hifadhi, kukataa, kufungua upya, na kushindwa baada ya bidhaa kuhifadhiwa. Akaunti halisi, simu halisi, triggers na ruhusa zake hazijajaribiwa.
+
+Stock na hatua ya ombi bado ni maombi tofauti ya huduma. Mabadiliko ya kuzihifadhi pamoja katika huduma yenyewe yanahitaji ukaguzi na idhini ya mmiliki; hayajafanywa. Hakuna mauzo/SMS/matawi yaliyobadilishwa kwenye V131.
