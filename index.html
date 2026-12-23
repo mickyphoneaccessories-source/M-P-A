@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V134 • Micky Phone Accessories</title>
+<title>M-P-A V135 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -125,6 +125,8 @@ html[lang="en"] .sale-history-item:after{content:"View details  ›"}
 /* V125 branch management: destructive control belongs inside expanded branch. */
 .branch-create{display:grid;gap:10px;margin:14px 0}.branch-create .field{margin:0;width:100%;min-width:0}.branch-create>.btn{justify-self:start}.branchitem{border-radius:8px}.branchitem summary{cursor:pointer;overflow-wrap:anywhere}.branch-actions{display:flex;justify-content:flex-end;margin-top:14px}#branchesPanel .branch-delete{font-size:12px;padding:6px 10px;min-height:32px;height:32px;width:auto;flex:none;border-radius:6px;background:var(--red);color:var(--card)}#branchesPanel .branch-create>.btn{width:auto;padding:10px 14px;min-height:40px;background:var(--blue);color:var(--card);border-radius:8px}#branchesPanel #branchName{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}.branch-empty{margin-top:8px}
 .v125-selection{display:flex;align-items:center;gap:8px;min-height:44px}.v125-selection>label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.v125-selection #v99SelectedCount{margin-left:auto;white-space:nowrap}.v125-sms-delete{display:grid;place-items:center;width:40px;height:40px;padding:8px;flex:none;background:var(--card);color:var(--red);border:1px solid var(--line);border-radius:6px}.v125-sms-delete[hidden]{display:none}.v125-sms-row{touch-action:pan-y}
+.v135-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.v135-summary .sum{min-width:0}.v135-summary .sum b{overflow-wrap:anywhere}
+.v135-category{display:grid;grid-template-columns:minmax(0,1fr) 48px}.v135-category input{min-width:0;border-radius:12px 0 0 12px}.v135-category-toggle{min-height:48px;border:1px solid #d8dadd;border-left:0;border-radius:0 12px 12px 0;background:#f2f3f5;color:var(--blue);font-size:21px}.v135-category-toggle[aria-expanded="true"]{background:#dfe7ff}.v135-category-list{max-height:220px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.v135-category-option{display:block;width:100%;padding:13px 14px;text-align:left;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);overflow-wrap:anywhere}.v135-category-option:last-child{border-bottom:0}.v135-category-option[aria-pressed="true"]{background:#e8efff;color:var(--blue);font-weight:700}
 </style>
 <script>
 // V122: the image renderer may sit in vendor/ or the site root after a GitHub upload; fall back to the public CDN.
@@ -337,7 +339,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 
   <section id="layaway" class="page">
     <div class="sectiontitle">Malipo kidogokidogo</div>
-    <div id="v133Summary" class="card" data-runtime-copy aria-live="polite"></div>
+    <div id="v133Summary" data-runtime-copy aria-live="polite"></div>
     <div class="card">
       <div class="field"><label for="v127Name">Jina la mteja</label><input id="v127Name" autocomplete="off" placeholder="Jina la mteja"></div>
       <div class="field"><label for="v127Phone">Namba ya simu</label><div style="display:flex;gap:8px;align-items:center"><input id="v127Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="07..." style="flex:1;min-width:0"><button type="button" class="btn small" id="v128ContactBtn" aria-label="Chagua kutoka contacts" title="Chagua kutoka contacts" onclick="v128PickContact()" style="min-width:48px;height:48px">📇</button></div></div>
@@ -531,7 +533,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
   <img data-runtime-copy id="imagePreview" class="preview" src="" alt="" style="cursor:zoom-in" onclick="if(this.src&&this.src!==location.href)openSaleImage(this.src)">
   <div class="field"><label>Picha ya bidhaa</label><input id="pImage" type="file" accept="image/*" onchange="previewImage(event)"></div>
   <div class="field"><label>Jina la bidhaa</label><input id="pName" placeholder="Mfano Charger Fast"></div>
-  <div class="field"><label>Kategoria</label><input id="pCategory" placeholder="Mfano Charger"></div>
+  <div class="field"><label for="pCategory">Kategoria</label><div class="v135-category"><input id="pCategory" autocomplete="off" placeholder="Mfano Charger"><button type="button" id="v135CategoryToggle" class="v135-category-toggle" aria-label="Chagua category" title="Chagua category" aria-expanded="false" aria-controls="v135CategoryList" onclick="v135ToggleCategories()">▾</button></div><div id="v135CategoryList" class="v135-category-list hidden" data-runtime-copy data-no-pull aria-label="Makundi ya bidhaa"></div></div>
   <div class="two"><div class="field"><label>Bei ya kununua (TZS)</label><input id="pBuy" data-money="1" type="text" inputmode="numeric" placeholder="15,000"></div><div class="field"><label>Bei ya rejareja (TZS)</label><input id="pPrice" data-money="1" type="text" inputmode="numeric" placeholder="20,000"></div></div>
   <div class="field"><label for="pWholesale">Bei ya jumla (TZS)</label><input id="pWholesale" type="text" inputmode="numeric" data-money="1" placeholder="18,000"></div>
   <div class="field"><label for="pQty">Idadi</label><input id="pQty" type="number" inputmode="numeric" min="0" value="" placeholder="0"></div>
@@ -596,11 +598,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=134"></script>
+<script src="translations.js?v=135"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V134";
+const MPA_APP_VERSION = "V135";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -1700,6 +1702,10 @@ function showPage(id,btn){
  if((id==="users"||id==="userDetail")&&!can("manage_users")){toast("Huna ruhusa ya kusimamia users.");showPage("home",document.getElementById("navHome"));return}
  try{sessionStorage.setItem("mpaCurrentPage",id)}catch(e){}window.scrollTo(0,0);if(id==="sales"&&!salesDayUserSelected)ensureSalesDayIsToday(true);if(id==="expenses"&&!expenseDayUserSelected)ensureExpenseDayIsToday(true);scheduleRender();
 }
+function v135CategoryValues(){const current=document.getElementById("pCategory")?.value.trim()||"";return [...new Set([...products.map(p=>String(p.category||"").trim()),current].filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+function v135RenderCategories(open){const list=document.getElementById("v135CategoryList"),toggle=document.getElementById("v135CategoryToggle"),input=document.getElementById("pCategory");if(!list||!toggle||!input)return;const show=typeof open==="boolean"?open:!list.classList.contains("hidden"),current=input.value.trim(),categories=v135CategoryValues();list.innerHTML=categories.length?categories.map(category=>`<button type="button" class="v135-category-option" data-category="${esc(category)}" aria-pressed="${category===current}" onclick="v135ChooseCategory(this.dataset.category)">${esc(category)}</button>`).join(""):`<div class="empty">${translateText("Hakuna category")}</div>`;list.classList.toggle("hidden",!show);toggle.setAttribute("aria-expanded",String(show));toggle.textContent=show?"▴":"▾";}
+function v135ToggleCategories(){const list=document.getElementById("v135CategoryList");if(list)v135RenderCategories(list.classList.contains("hidden"));}
+function v135ChooseCategory(category){const input=document.getElementById("pCategory");if(!input)return;input.value=String(category||"");v135RenderCategories(false);}
 function clearProductForm(){
  selectedImage="";productImagePromise=Promise.resolve();
  selectedStockId=null;
@@ -1717,7 +1723,7 @@ function clearProductForm(){
 function openProductModal(){
  if(!can("add_stock")&&!can("create_products")){toast("Huna ruhusa ya kuongeza bidhaa/stock.");return}
  clearProductForm();resetProductModalButton();delete document.getElementById("productModal").dataset.pendingId;
- document.getElementById("productModal").classList.add("show");
+ v135RenderCategories(false);document.getElementById("productModal").classList.add("show");
 }
 function closeModal(id){document.getElementById(id)?.classList.remove("show")}
 function v119ReturnProducts(){closeModal("productModal");closeModal("stockModal");resetProductModalButton();showPage("products",document.getElementById("navProducts"));}
@@ -1770,7 +1776,7 @@ function editProduct(id){productImagePromise=Promise.resolve();
  selectedStockId=id;selectedImage=p.image||"";document.getElementById("productModalTitle").textContent=translateText("Edit Bidhaa");document.getElementById("imagePreview").src=selectedImage||"";
  document.getElementById("pName").value=p.name||"";document.getElementById("pCategory").value=p.category||"";document.getElementById("pBuy").value=Number(p.buy||0).toLocaleString("en-US");document.getElementById("pPrice").value=Number(p.price||0).toLocaleString("en-US");document.getElementById("pQty").value=p.qty||0;document.getElementById("pWholesale").value=p.wholesalePrice??"";
  document.getElementById("pBuy").dataset.real="";document.getElementById("pPrice").dataset.real="";document.getElementById("pBuy").dataset.hidden="0";document.getElementById("pPrice").dataset.hidden="0";
- document.getElementById("productModal").classList.add("show");
+ v135RenderCategories(false);document.getElementById("productModal").classList.add("show");
  document.querySelector("#productModal .btn.blue").textContent=translateText("Hifadhi Mabadiliko");
  document.querySelector("#productModal .btn.blue").onclick=updateProduct;
  const pq=document.getElementById("pQty");pq.readOnly=true;pq.disabled=true;pq.title=translateText("Badilisha idadi kupitia Ongeza/Punguza Stock");
@@ -3367,5 +3373,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=134"></script></body>
+</script><script src="online-support.js?v=135"></script></body>
 </html>

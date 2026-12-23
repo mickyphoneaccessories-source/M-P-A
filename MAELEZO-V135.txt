@@ -1,0 +1,16 @@
+MPA V135 — Jumla za malipo na uchaguzi wa category
+
+Mabadiliko:
+- Ripoti > Malipo kidogokidogo: Jumla iliyolipwa na Jumla iliyobaki sasa ni kadi mbili zenye muonekano kama wa Thamani ya kununua na Thamani ya kuuza.
+- Bidhaa Mpya na Edit Bidhaa: pembeni ya Kategoria kuna mshale. Gusa mshale kuona makundi yote yaliyopo, kisha gusa kundi kujaza uwanja mara moja.
+- Bado unaweza kuandika category mpya kwa mkono.
+
+Kupakia GitHub:
+1. Fungua MPA-V135-GITHUB.zip.
+2. Pakia yaliyomo yake kwenye root ya tovuti, pamoja na folder ya vendor/; usipakie ZIP yenyewe kama folder.
+3. Fungua Settings na hakikisha Toleo ni V135.
+
+Hakuna SQL mpya. Bidhaa zenye bei ya jumla bado zinahitaji SQL ya V116 kwa duka ambalo halijawahi kuipakua.
+
+Uthibitisho:
+Majaribio 230 yamepita; 8 ya zamani ya SQL yamerukwa. Admin kwenye simu na kompyuta na User kwenye simu wamepita kwa majibu ya huduma ya majaribio. Jumla, orodha ya makundi na kuchagua category vimekaguliwa. Akaunti yako halisi na simu halisi hazijajaribiwa.
