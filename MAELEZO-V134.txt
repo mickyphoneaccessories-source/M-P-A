@@ -1,0 +1,12 @@
+MPA V134 — Bidhaa zilizouzwa kwa mwezi
+
+Settings > TAARIFA ZA BIDHAA > Bidhaa zilizouzwa.
+Mwezi wa sasa huja kwanza; chagua mwezi mwingine ukitaka. Tafuta jina la bidhaa au kundi, au gusa kundi kwenye orodha. Kila matokeo yana tarehe na siku ya mauzo, tarehe/muda wa kurekodiwa, idadi, bei ya kila bidhaa, thamani ya bidhaa kwenye oda, punguzo na thamani ya oda nzima, mteja, muuzaji, hali ya malipo na namba ya oda. Bei ni ile iliyorekodiwa wakati wa kuuza, si bei ya sasa. Mauzo ya ziada yasiyo na bidhaa hayapo kwenye orodha hii. Malipo ya deni hayarudii bidhaa iliyouzwa.
+
+Kundi huhifadhiwa kwenye historia ya mauzo mapya. Kwa mauzo ya zamani yasiyo na kundi la kihistoria, kundi la sasa la bidhaa hutumiwa na huandikwa wazi; bidhaa isiyo na taarifa ya kundi haipati kundi la kubuni. Jina/bei ya kihistoria hubaki kama zilivyorekodiwa. User huingia kwa ruhusa ya Admin ya Uchambuzi wa Bidhaa; kuondoa ruhusa hufunga sehemu hii, bila kufungua ruhusa za jumla nyingine.
+
+Ukurasa husoma mwezi uliochaguliwa tu; kutafuta na kuchagua makundi hakusomi mtandao tena. Kosa la huduma linaonyeshwa badala ya kusema hakuna mauzo. Historia ya miezi mingine haifutwi.
+
+Pakia yaliyomo ya MPA-V134-GITHUB.zip pamoja na vendor/, si ZIP yenyewe. Settings ionyeshe V134. Hakuna SQL mpya. Duka ambalo bado halijaweka bei ya jumla linahitaji product-setup/MPA-V116.sql ya kifurushi kamili kama awali.
+
+Majaribio hutumia majibu ya huduma ya majaribio. Akaunti yako na simu halisi hazijajaribiwa.
