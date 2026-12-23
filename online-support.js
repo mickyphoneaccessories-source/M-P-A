@@ -103,7 +103,7 @@ async function v127FillMissingProducts(){if(!authProfile||!sbClient||navigator.o
 
 // V127: an Admin decision leaves the list at once; the confirmed online write follows in order and a refusal brings the request back.
 let v127DecideQueue=Promise.resolve();
-function v127Decide(id,approve){const key=String(id);if(v127Deciding.has(key))return;if(!isRealAdmin()){toast("Admin pekee.");return;}const r=stockRequests.find(x=>String(x.id)===key);if(!r||r.status!=="pending")return;v127Deciding.add(key);v131Problems.delete(key);closeModal("requestReviewModal");renderStockRequests();updateNotifDot();v127DecideQueue=v127DecideQueue.then(()=>decideStockRequest(id,approve)).catch(e=>({ok:false,error:e})).then(res=>{if(!res?.ok)v131Problems.set(key,v109ProblemText(res?.error||{message:"Uamuzi haujahifadhiwa; jaribu tena."}));v127Deciding.delete(key);renderStockRequests();updateNotifDot();return res;});}
+function v127Decide(id,approve){const key=String(id);if(v127Deciding.has(key))return;if(!isRealAdmin()){toast("Admin pekee.");return;}const r=stockRequests.find(x=>String(x.id)===key);if(!r||r.status!=="pending")return;if(!approve&&(r.productApplied||["applying","applied"].includes(r.v131?.stage))&&!confirm(translateText("Kufunga ombi hili hakutarudisha idadi ya bidhaa. Kagua idadi kwa sababu hatua ya awali inaweza kuwa iliingia. Unataka kukataa na kufunga ombi?")))return;v127Deciding.add(key);v131Problems.delete(key);closeModal("requestReviewModal");renderStockRequests();updateNotifDot();v127DecideQueue=v127DecideQueue.then(()=>decideStockRequest(id,approve)).catch(e=>({ok:false,error:e})).then(res=>{if(!res?.ok)v131Problems.set(key,v132ProblemText(res?.error||{message:"Uamuzi haujahifadhiwa; jaribu tena."}));v127Deciding.delete(key);renderStockRequests();updateNotifDot();return res;});}
 
 
 // V127: fingerprint/face can be switched on and off per account on this device.
@@ -174,22 +174,47 @@ async function v131RequestWrite(id,change){
   const stamp=new Date(Math.max(Date.now(),(Date.parse(read.data.updated_at||'')||0)+1)).toISOString();
   let q=sbClient.from('mpa_app_state').update({payload,updated_by:authProfile.id,updated_at:stamp}).eq('scope',cloudStateScope);
   q=read.data.updated_at==null?q.is('updated_at',null):q.eq('updated_at',read.data.updated_at);
-  const w=await q.select('updated_at').maybeSingle();if(w.error)return {ok:false,error:w.error};if(!w.data)continue;
+  const w=await q.select('updated_at').maybeSingle();if(w.error){
+   if(v132Transport(w.error)){const check=await sbClient.from('mpa_app_state').select('payload,updated_at').eq('scope',cloudStateScope).maybeSingle();const confirmed=check.data?.payload?.stockRequests?.find(x=>String(x.id)===String(id));if(!check.error&&confirmed&&JSON.stringify(confirmed)===JSON.stringify(r)){stockRequests=check.data.payload.stockRequests;if(Array.isArray(check.data.payload.movements))movements=v108MergeRows(check.data.payload.movements,movements);return {ok:true,request:confirmed};}}
+   return {ok:false,error:w.error};}if(!w.data)continue;
   stockRequests=list;if(Array.isArray(payload.movements))movements=v108MergeRows(payload.movements,movements);return {ok:true,request:r};
  }
  return v131Error('Maombi yamebadilishwa kwenye kifaa kingine; sasisha kisha jaribu tena.','MPA_CONFLICT');
 }
 async function v131ProductRead(r){return sbClient.from('products').select('id,name,category,buy_price,sell_price,stock_qty,min_stock,created_at,image_url,active'+(v111Schema.wholesale!==false?',wholesale_price':'')+(v111Schema.products?',updated_at':'')).eq('id',r.productId).maybeSingle();}
 function v131ApplyLocalProduct(row){const p=products.find(x=>String(x.id)===String(row.id)||String(x.supabaseId)===String(row.id));const next=applyRemoteProduct(row);if(p)Object.assign(p,next);else products.unshift(next);renderProducts();}
-async function v131Decision(id,approve){return runOnce('stock-request-'+id,async()=>{
+// V132: lost write responses are checked; only an exact write stamp or a durable applied marker permits stock recovery.
+function v132Transport(e){return ['MPA_TIMEOUT','MPA_OFFLINE'].includes(e?.code)||[502,503,504].includes(Number(e?.status))||/load failed|networkerror|failed to fetch|network request failed|aborted/i.test(String(e?.message||e||''));}
+function v132SameStamp(a,b){if(!a||!b||!Number.isFinite(Date.parse(a))||Date.parse(a)!==Date.parse(b))return false;const fraction=x=>(String(x).match(/\.(\d+)/)?.[1]||'').padEnd(6,'0').slice(0,6);return fraction(a)===fraction(b);}
+function v132WriteStamp(){return now().toISOString().replace('Z',String(parseInt(crypto.randomUUID().slice(-3),16)%1000).padStart(3,'0')+'Z');}
+async function v132Recover(id){
+ const read=await sbClient.from('mpa_app_state').select('payload,updated_at').eq('scope',cloudStateScope).maybeSingle();
+ if(read.error)return {ok:false,error:read.error};
+ const r=read.data?.payload?.stockRequests?.find(x=>String(x.id)===String(id));
+ if(!r)return v131Error('Ombi halipo kwenye huduma; sasisha orodha.');
+ if(r.status!=='pending'){stockRequests=read.data.payload.stockRequests;return {ok:true,already:true};}
+ if(r.productApplied||r.v131?.stage==='applied')return {ok:true,applied:true};
+ if(r.v131?.stage!=='applying'&&r.type!=='create')return {ok:true};
+ const pr=await v131ProductRead(r);if(pr.error)return {ok:false,error:pr.error};
+ const remote=pr.data;
+ // A create has a fixed ID, inserted not upserted. Existing matching identity must never be inserted a second time.
+ const created=r.type==='create'&&remote&&String(remote.id)===String(r.productId)&&String(remote.name)===String(r.changes?.name)&&Number(remote.buy_price)===Number(r.changes?.buy)&&Number(remote.sell_price)===Number(r.changes?.price);
+ const stamped=remote&&v132SameStamp(r.v131?.stamp,remote.updated_at);
+ return {ok:true,applied:!!(created||stamped)};
+}
+function v132ProblemText(e){if(['MPA_REQUEST','MPA_CONFLICT'].includes(e?.code))return String(e.message||'');return v132Transport(e)?translateText('Mawasiliano na huduma hayajakamilika. Uamuzi bado haujathibitishwa; jaribu tena mtandao ukiwa sawa. Mfumo hautarudia idadi ambayo haijathibitishwa.') :v109ProblemText(e);}
+async function v132DecisionOnce(id,approve){return runOnce('stock-request-'+id,async()=>{
  if(!sbClient||!authProfile||!isRealAdmin())return v131Error('Admin pekee.');
  const key=String(id),token=v131Owned.get(key)||crypto.randomUUID();
+ const recovery=approve?await v132Recover(id):{ok:true};if(!recovery.ok||recovery.already)return recovery;
  const claim=await v131RequestWrite(id,r=>{
   if(r.status!=='pending')return {already:true};
-  if(!approve&&(r.productApplied||r.v131?.stage==='applied'||r.v131?.stage==='applying'))return v131Error('Bidhaa inaweza kuwa imeshabadilishwa na ombi hili; kagua idadi kabla ya kukataa.');
-  if(r.v131?.stage==='applying')return v131Error('Hatua ya bidhaa haijathibitishwa. Kagua idadi na ombi hili kabla ya kurudia; usiongeze stock tena.');
+  if(r.v131?.stage==='applying'&&r.v131.token!==token&&Date.now()-Number(r.v131.at||0)<45000)return v131Error('Ombi hili linashughulikiwa kwenye kifaa kingine; subiri kisha sasisha.');
+  if(!approve&&(r.productApplied||r.v131?.stage==='applied'||r.v131?.stage==='applying'))r.stockUnverified=true;
+  if(approve&&recovery.applied){r.productApplied=true;if(r.v131)r.v131.stage='applied';}
+  if(approve&&r.v131?.stage==='applying'&&!r.productApplied)return v131Error('Hatua ya bidhaa haijathibitishwa. Usirudie kuongeza idadi. Kagua bidhaa, kisha gusa Kataa kufunga ombi bila kubadilisha idadi; rekebisha idadi mwenyewe ikihitajika.');
   if(r.v131?.stage==='claimed'&&r.v131.token!==token&&Date.now()-Number(r.v131.at||0)<120000)return v131Error('Ombi hili linashughulikiwa kwenye kifaa kingine; subiri kisha sasisha.');
-  r.v131={...(r.v131||{}),token,at:Date.now(),stage:r.productApplied||r.v131?.stage==='applied'?'applied':'claimed'};r.updatedAt=now().toISOString();
+  r.v131={...(r.v131||{}),token,at:Date.now(),stage:approve&&(r.productApplied||r.v131?.stage==='applied')?'applied':'claimed'};r.updatedAt=now().toISOString();
  });
  if(!claim.ok||claim.already)return claim;v131Owned.set(key,token);let r=claim.request;
  const mutate=change=>v131RequestWrite(id,(x,payload)=>{if(x.status!=='pending')return {already:true};if(x.v131?.token!==token)return v131Error('Ombi limebadilishwa kwenye kifaa kingine; sasisha.');return change(x,payload);});
@@ -216,7 +241,8 @@ async function v131Decision(id,approve){return runOnce('stock-request-'+id,async
    }
    if(v111Schema.products)row.updated_at=now().toISOString();
   }else return fail(v131Error('Aina ya ombi haijatambuliwa.'));
-  const started=await mutate(x=>{x.v131.stage='applying';x.v131.base=remote?.stock_qty??null;x.v131.target=row.stock_qty??remote?.stock_qty??null;x.updatedAt=now().toISOString();});if(!started.ok||started.already)return started;
+  if(v111Schema.products)row.updated_at=v132WriteStamp();
+  const started=await mutate(x=>{x.v131.stage='applying';x.v131.stamp=row.updated_at||null;x.v131.base=remote?.stock_qty??null;x.v131.target=row.stock_qty??remote?.stock_qty??null;x.updatedAt=now().toISOString();});if(!started.ok||started.already)return started;
   let q;if(r.type==='create')q=sbClient.from('products').insert(row);else{
    q=sbClient.from('products').update(row).eq('id',remote.id).eq('active',true);
    q=remote.stock_qty==null?q.is('stock_qty',null):q.eq('stock_qty',remote.stock_qty);
@@ -233,5 +259,16 @@ async function v131Decision(id,approve){return runOnce('stock-request-'+id,async
  const done=await mutate((x,payload)=>{if(approve&&['create','add','remove'].includes(x.type)){const mid='request-'+key;payload.movements=Array.isArray(payload.movements)?payload.movements:[];if(!payload.movements.some(m=>m.id===mid))payload.movements.unshift({id:mid,productId:x.productId,type:x.type==='create'?'add':x.type,qty:x.type==='create'?Number(x.changes?.qty||0):Number(x.qty||0),user:x.user,note:x.note||'Stock imethibitishwa',date:now().toISOString()});}x.status=approve?'approved':'rejected';x.decidedBy=currentUser();x.updatedAt=now().toISOString();delete x.v131;if(x.type==='create'&&x.changes?.image)x.changes={...x.changes,image:''};});
  if(!done.ok)return done;
  if(approve){const fresh=await v131ProductRead(r);if(fresh.data)v131ApplyLocalProduct(fresh.data);}
- toast(approve?'Mabadiliko yamethibitishwa ✓':'Ombi limekataliwa');scheduleRender();return {ok:true};
+ toast(approve?'Mabadiliko yamethibitishwa ✓':r.stockUnverified?'Ombi limefungwa. Idadi haijabadilishwa na kukataa; kagua bidhaa kwa sababu hatua ya awali inaweza kuwa iliingia.':'Ombi limekataliwa');scheduleRender();return {ok:true};
 });}
+
+// Retry the decision, never blindly repeat the product write. Clear permission/schema errors are not retried.
+async function v131Decision(id,approve,options={}){
+ let result;
+ for(let n=0;n<3;n++){
+  try{result=await v132DecisionOnce(id,approve);}catch(e){result={ok:false,error:e};}
+  if(result?.ok||!v132Transport(result?.error))break;
+  if(n<2)await new Promise(resolve=>setTimeout(resolve,options.wait??1000*(n+1)));
+ }
+ return result;
+}

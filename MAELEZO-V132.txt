@@ -1,0 +1,13 @@
+MPA V132 — Kuthibitisha na kukataa maombi
+
+Pakia yaliyomo ya MPA-V132-GITHUB.zip kwenye GitHub, pamoja na vendor/. Usipakie ZIP yenyewe. Settings ionyeshe V132. Hakuna SQL mpya; sharti la bei ya jumla la V116 linabaki kwa duka ambalo halijaliweka.
+
+Picha IMG_1164 ina makosa tofauti: Load failed (mawasiliano hayajakamilika), timeout (jibu limechelewa) na MPA_REQUEST (V131 imezuia kukataa ombi lililoingia hatua ya kubadilisha bidhaa). Picha haitoi sababu ya msingi ya mtandao kukatika wala uthibitisho wa kila bidhaa kwenye akaunti halisi.
+
+V132 inajaribu tena uamuzi kwa kiwango kidogo na huhakiki kama hatua imehifadhiwa kabla ya kuendelea. Bidhaa mpya yenye alama ile ile na taarifa zinazolingana ikishakuwepo, Thibitisha hukamilisha ombi bila kutengeneza duplicate. Stock iliyokwishaingia huhakikiwa kwa alama sahihi ya muda wa uandishi wa V132 au alama ya applied; haitambuliwi kwa kulinganisha idadi tu. Maombi ya zamani yasiyo na uthibitisho huo hayarudiwi kimya kimya.
+
+Kataa kwa ombi lililokwama sasa huuliza kwanza, kisha hufunga ombi online bila kuongezea au kurudisha stock. Kagua idadi ya bidhaa kabla ya kukataa: baadhi ya majaribio ya zamani yanaweza kuwa yalibadilisha idadi. Kukataa si kufuta bidhaa iliyokwishaingia. Mfumo huonyesha mafanikio tu baada ya uthibitisho wa huduma; mawasiliano yakikataa, ombi hubaki na ujumbe wa kosa. Hakuna vitufe vipya.
+
+219 majaribio yamepita, 8 ya SQL ya zamani yamerukwa. Kivinjari simu/kompyuta: Kataa kwa ombi applying na kufungua upya, bidhaa mpya iliyokwishaingia, Load failed baada ya stock, failure ya hatua ya mwisho na kutorudia stock. Matoleo yaliyotolewa yanajaribiwa baada ya kufunguliwa kutoka ZIP.
+
+Akaunti yako halisi, iPhone halisi, triggers na ruhusa za huduma havijajaribiwa wala kubadilishwa. Stock na uamuzi bado ni hatua tofauti za huduma; kuzihifadhi kama hatua moja kunahitaji ukaguzi na idhini ya mabadiliko kwenye huduma yenyewe. V132 haiwezi kurekebisha stock ya zamani kwa kubuni. Kagua idadi halisi ya bidhaa zenye maombi yaliyokwama.
