@@ -137,3 +137,11 @@ Object.assign(MPA_TRANSLATIONS,{"Jumla za wateja wote":"Totals for all customers
 
 Object.assign(MPA_TRANSLATIONS, {"Bidhaa zilizouzwa": "Sold products", "TAARIFA ZA BIDHAA": "PRODUCT INFORMATION", "Mwezi wa mauzo": "Sales month", "Tafuta bidhaa au kundi": "Search product or category", "Mfano: sabufa au battery": "Example: subwoofer or battery", "Makundi yote": "All categories", "Makundi ya bidhaa": "Product categories", "Inapakia mauzo ya mwezi…": "Loading monthly sales…", "Kundi halijarekodiwa": "Category not recorded", "Kundi la sasa la bidhaa": "Current product category", "Tarehe ya mauzo": "Sale date", "Ilirekodiwa": "Recorded on", "Bei ya kila bidhaa": "Unit sale price", "Thamani ya bidhaa zilizouzwa": "Product line total", "Punguzo la oda": "Order discount", "Thamani ya oda": "Order total", "Order #": "Order #", "Hali ya malipo": "Payment status", "Mauzo ya mwezi hayajapakiwa.": "Monthly sales could not be loaded.", "Hakuna bidhaa zilizouzwa zinazolingana na utafutaji huu kwa mwezi huu.": "No sold products match this search for this month.", "Rudi Settings": "Back to Settings", "Chagua mwezi sahihi.": "Choose a valid month."});
 Object.assign(MPA_TRANSLATIONS,{"Chagua category":"Choose category"});
+
+Object.assign(MPA_TRANSLATIONS,{
+ "🏆 Hongera! Umetimiza lengo la mauzo la mwezi huu.":"🏆 Congratulations! You reached this month's sales goal.",
+ "Gusa hapa kuweka lengo la mwezi huu.":"Tap here to set this month's goal.",
+ "Admin bado hajaweka lengo la mwezi huu.":"The administrator has not set this month's goal yet.",
+ "Lengo limebadilishwa kwenye kifaa kingine; fungua tena baada ya kusasisha.":"The goal changed on another device; refresh and reopen it.",
+ "Mwezi umebadilika; fungua tena lengo la mwezi huu.":"The month changed; reopen this month's goal."
+});

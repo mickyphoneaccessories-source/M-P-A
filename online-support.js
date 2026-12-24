@@ -62,7 +62,7 @@ async function openOfflineFromSnapshot(){return false;}
 const v110Load=loadCloudState;
 loadCloudState=async function(opts={}){if(!authProfile)return {ok:false};const h=await sbClient.from('mpa_app_state').select('updated_at').eq('scope',cloudStateScope).maybeSingle();if(h.error)return {ok:false,error:h.error};if(h.data?.updated_at===v108StateAt&&cloudStateLoaded)return {ok:true,cached:true};const r=await v110Load({...opts,preserveSales:true});if(r.ok)v108StateAt=h.data?.updated_at||'';return r;};
 const v110Save=saveCloudState;
-saveCloudState=async function(){const r=await v110Save();if(r.ok){v108StateAt='';await saveOfflineSnapshot();}return r;};
+saveCloudState=async function(options={}){const r=await v110Save(options);if(r.ok){v108StateAt='';await saveOfflineSnapshot();}return r;};
 const v110Refresh=refreshBusinessData;
 refreshBusinessData=async function(){if(v108RefreshPromise)return v108RefreshPromise;v108RefreshPromise=(async()=>{await seedFromDeviceCache();mpaOfflineMode=false;const r=await v110Refresh();if(r.stateResult?.ok&&r.productResult?.ok&&r.salesResult?.ok)await saveOfflineSnapshot();v110Status();return r;})().finally(()=>{v108RefreshPromise=null;});return v108RefreshPromise;};
 window.addEventListener('online',()=>{mpaOfflineMode=false;void forceRefreshApp();});

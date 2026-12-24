@@ -1,0 +1,10 @@
+MPA V136 — Malengo ya mwezi
+
+- Lengo likitimia huonyesha 🏆 Hongera! pamoja na kadi ya kijani. Lengo sifuri halihesabiwi kuwa limetimia.
+- Mwezi mpya wa Tanzania huanza TZS 0 mpaka Admin aweke kiasi mwenyewe. Historia ya malengo ya miezi iliyopita inabaki; kiasi cha zamani hakihamishwi mwezi mpya.
+- Admin anaweza kugusa Malengo, kubadilisha kiasi, kisha Hifadhi Lengo. Kukataliwa kwa hifadhi hakufungi fomu wala kuondoa lengo lililokuwepo.
+
+Pakia yaliyomo ya MPA-V136-GITHUB.zip kwenye root ya GitHub, pamoja na vendor/. Usipakie ZIP yenyewe. Hakikisha Settings inaonyesha V136.
+Hakuna SQL mpya. Kwa bei za jumla, SQL ya V116 bado inahitajika kwa duka ambalo halijaiendesha.
+
+Majaribio 238 yamepita, 8 ya zamani ya SQL yamerukwa. Majaribio ya simu/kompyuta kwa huduma ya majaribio yamehakiki sifuri, kuweka/kubadilisha, kufungua tena, pongezi, kukataliwa/kujaribu tena na mwezi mpya. Akaunti yako na simu halisi hazijajaribiwa.
