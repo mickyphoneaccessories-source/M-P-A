@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V139 • Micky Phone Accessories</title>
+<title>M-P-A V140 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -499,6 +499,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <button type="button" onclick="openStores()"><span class="setting-icon" style="background:#b400ff">🏬</span><span class="setting-main">Stoo Zangu</span><b>›</b></button>
         <button onclick="v104openBinCard()"><span class="setting-icon" style="background:#0f766e">▦</span><span class="setting-main">Bin Card <small>- Stock inayolingia na kutoka</small></span><b>›</b></button>
         <button onclick="v106openAutoSms()"><span class="setting-icon" style="background:#0369a1">✉</span><span class="setting-main">SMS otomatiki <small>- Stock na madeni</small></span><b>›</b></button>
+        <button type="button" onclick="v140openBuySms()"><span class="setting-icon" style="background:#111;color:#f5c400">＋</span><span class="setting-main">Nunua SMS <small>- DarSMS</small></span><b>›</b></button>
         <button onclick="toast('Malipo - Banking: itaunganishwa hapa.')"><span class="setting-icon" style="background:#9fc1ff">👛</span><span class="setting-main">Malipo <small>- Banking</small></span><b>›</b></button>
         <button onclick="toast('Alika Wafanyabiashara: tumia Ongeza Muuzaji.')"><span class="setting-icon" style="background:#2450ff">👥</span><span class="setting-main">Alika Wafanyabiashara</span><b>›</b></button>
         <button type="button" onclick="toggleSettingsPanel('languagePanel')"><span class="setting-icon" style="background:#111">🌐</span><span class="setting-main">Badilisha Lugha <small data-runtime-copy id="settingsLanguageValue" style="color:#11be27">Kiswahili</small></span><b>›</b></button>
@@ -628,11 +629,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=139"></script>
+<script src="translations.js?v=140"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V139";
+const MPA_APP_VERSION = "V140";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -3184,6 +3185,97 @@ async function v139SmsBalance(){
  const el=document.getElementById("v139Balance");if(!el)return;
  el.replaceChildren(...lines.map(l=>{const row=document.createElement("div");row.className=l.bad?"v137-bad":"";row.textContent=l.text;return row}));
 }
+// V140: kununua SMS za DarSMS kutoka Settings. Ununuzi hutumwa kwa PUT pekee (code ya zamani ya mpa-auto-sms huikataa, haiwezi kutuma SMS);
+// DarSMS hutuma ombi la malipo kwenye simu na pesa hutoka tu mmiliki akiweka PIN. Hali husomwa kwa GET pekee.
+const V140_MIN_SMS=200,V140_MAX_SMS=200000;
+function v140BuyInput(qty,phone){
+ const raw=String(qty??"").replace(/[,\s]/g,"");
+ if(!/^\d+$/.test(raw))return {error:translateText("Andika idadi ya SMS unazotaka kununua.")};
+ const quantity=Number(raw);
+ if(quantity<V140_MIN_SMS)return {error:translateText("DarSMS huuza kuanzia SMS 200.")};
+ if(quantity>V140_MAX_SMS)return {error:translateText("Idadi ni kubwa mno; kagua namba uliyoandika.")};
+ const p=v112phone(phone);
+ if(!p||!/^\+255[67]\d{8}$/.test(p))return {error:translateText("Namba ya simu ya kulipia si sahihi.")};
+ return {quantity,payerPhone:p.slice(1)};
+}
+function v140PurchaseLabel(status){
+ return ({PENDING:"inasubiri malipo",SUCCESS:"imelipwa",FAILED:"imeshindikana",CANCELLED:"imesitishwa"})[String(status||"").toUpperCase()]||String(status||"").toLowerCase();
+}
+function v140StatusLines(data){
+ if(!data||data.canBuy!==true)return [{bad:true,text:translateText("Supabase bado ina code ya zamani ya mpa-auto-sms. Bandika code ya V140 kisha Deploy ili uweze kununua SMS.")}];
+ const lines=[],b=data.balance||{},n=Number(b.balance);
+ lines.push(b.ok===true&&Number.isFinite(n)?{text:"DarSMS: "+translateText("zimebaki")+" "+n.toLocaleString("en-US")+" SMS"}:{bad:true,text:String(b.error||("DarSMS: "+translateText("salio halijapatikana.")))});
+ if(data.purchasesError)lines.push({bad:true,text:String(data.purchasesError)});
+ const last=(Array.isArray(data.purchases)?data.purchases:[])[0];
+ if(last){const q=Number(last.quantitySms),a=Number(last.amount);
+  lines.push({bad:/^(FAILED|CANCELLED)$/i.test(String(last.status||"")),text:translateText("Ununuzi wa mwisho")+": "+(Number.isFinite(q)&&q>0?q.toLocaleString("en-US")+" SMS":"")+(Number.isFinite(a)&&a>0?" • TZS "+a.toLocaleString("en-US"):"")+" • "+translateText(v140PurchaseLabel(last.status))})}
+ return lines;
+}
+function v140ShowLines(id,lines){
+ const el=document.getElementById(id);if(!el)return;el.hidden=false;
+ el.replaceChildren(...lines.map(l=>{const row=document.createElement("div");row.className=l.bad?"v137-bad":"";row.textContent=l.text;return row}));
+}
+let v140BuyRun=0,v140BuyBusy=false,v140BuyReady=false,v140BuyCooldown=0;
+function v140BuyButton(){const btn=document.getElementById("v140BuyBtn");if(btn)btn.disabled=v140BuyBusy||!v140BuyReady||Date.now()<v140BuyCooldown}
+async function v140LoadBuy(){
+ if(!isRealAdmin()||!document.getElementById("v140BuyStatus"))return null;
+ let data=null,lines;
+ try{
+  const res=await sbClient.functions.invoke("mpa-auto-sms?purchases=1",{method:"GET"});
+  if(res.error)lines=[{bad:true,text:await v137AutoProblem(res.error)}];
+  else if(res.data?.error)lines=[{bad:true,text:String(res.data.error)}];
+  else{data=res.data;lines=v140StatusLines(data)}
+ }catch(e){lines=[{bad:true,text:translateText("Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.")}]}
+ if(!document.getElementById("v140BuyStatus"))return null;
+ v140BuyReady=data?.canBuy===true;v140ShowLines("v140BuyStatus",lines);v140BuyButton();
+ return data;
+}
+function v140openBuySms(){
+ if(!isRealAdmin()){toast(translateText("Admin pekee anaweza kununua SMS."));return}
+ v140BuyRun++;v140BuyBusy=false;v140BuyReady=false;
+ v94modal(`<div class="modalhead"><h2>${translateText("Nunua SMS")} (DarSMS)</h2><button class="close" onclick="v94closeModal()">×</button></div>
+ <div id="v140BuyStatus" class="v137-status" role="status">${translateText("Inakagua salio...")}</div>
+ <div class="field"><label for="v140BuyQty">${translateText("Idadi ya SMS")}</label><input id="v140BuyQty" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="200" style="font-size:16px"></div>
+ <div class="field"><label for="v140BuyPhone">${translateText("Namba ya simu ya kulipia")}</label><input id="v140BuyPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(smsAutomation?.adminPhone||"+255767203506")}" placeholder="+2557xxxxxxxx" style="font-size:16px"></div>
+ <p class="muted" style="font-size:13px">${translateText("DarSMS itatuma ombi la malipo kwenye simu hiyo na kuonyesha kiasi. Pesa hutoka tu ukiweka PIN yako.")}</p>
+ <button id="v140BuyBtn" class="btn green" type="button" style="width:100%;padding:14px" disabled onclick="v140BuySms()">${translateText("Nunua SMS")}</button>
+ <div id="v140BuyResult" class="v137-status" role="status" hidden style="margin-top:10px"></div>`);
+ v140LoadBuy();
+}
+async function v140BuySms(){
+ if(!isRealAdmin()||v140BuyBusy||!v140BuyReady||Date.now()<v140BuyCooldown)return;
+ const input=v140BuyInput(document.getElementById("v140BuyQty")?.value,document.getElementById("v140BuyPhone")?.value);
+ if(input.error){v140ShowLines("v140BuyResult",[{bad:true,text:input.error}]);return}
+ if(!confirm(translateText("Nunua SMS")+" "+input.quantity.toLocaleString("en-US")+" (DarSMS)? "+translateText("Ombi la malipo litatumwa kwenye")+" +"+input.payerPhone+"."))return;
+ const run=++v140BuyRun;v140BuyBusy=true;v140BuyButton();
+ v140ShowLines("v140BuyResult",[{text:translateText("Inatuma ombi la malipo...")}]);
+ let lines,purchase=null,recheck=false;
+ try{
+  const {data,error}=await sbClient.functions.invoke("mpa-auto-sms",{method:"PUT",body:{buySms:input}});
+  const status=Number(error?.context?.status||0);
+  if(error&&(!status||status>=500)){recheck=true;let detail="";try{detail=String((await error.context.clone().json())?.error||"")}catch(e){}
+   lines=[{bad:true,text:translateText("Jibu la ununuzi halijafika. Usirudie kabla ya kuangalia simu yako na ununuzi wa mwisho hapo juu. Kama Supabase bado ina code ya zamani, bandika code ya V140.")}];if(detail)lines.push({bad:true,text:detail})}
+  else if(error)lines=[{bad:true,text:await v137AutoProblem(error)}];
+  else if(!data||data.ok!==true||!data.purchase)lines=[{bad:true,text:String(data?.error||translateText("DarSMS haikuthibitisha ununuzi."))}];
+  else{purchase=data.purchase;const a=Number(purchase.amount),q=Number(purchase.quantitySms)||input.quantity;
+   lines=[{text:translateText("Ombi la malipo limetumwa kwenye simu")+" +"+input.payerPhone+"."},{text:"SMS "+q.toLocaleString("en-US")+(Number.isFinite(a)&&a>0?" • TZS "+a.toLocaleString("en-US"):"")},{text:translateText("Weka PIN kwenye simu kukamilisha. Salio huongezeka malipo yakithibitishwa.")}]}
+ }catch(e){recheck=true;lines=[{bad:true,text:translateText("Jibu la ununuzi halijafika. Usirudie kabla ya kuangalia simu yako na ununuzi wa mwisho hapo juu. Kama Supabase bado ina code ya zamani, bandika code ya V140.")}]}
+ v140BuyBusy=false;if(purchase||recheck)v140BuyCooldown=Date.now()+60000;
+ v140ShowLines("v140BuyResult",lines);v140BuyButton();setTimeout(v140BuyButton,60500);
+ if(recheck)v140LoadBuy();
+ if(purchase)v140WatchPurchase(run,String(purchase.purchaseId||""),lines,0);
+}
+// Hufuatilia ununuzi mmoja kwa GET pekee mpaka ulipwe/ushindikane au dakika 3 zipite; huacha ukurasa ukifungwa.
+function v140WatchPurchase(run,id,lines,count){
+ setTimeout(async()=>{
+  if(run!==v140BuyRun||!document.getElementById("v140BuyResult"))return;
+  const data=await v140LoadBuy();if(run!==v140BuyRun)return;
+  const row=(Array.isArray(data?.purchases)?data.purchases:[]).find(p=>id&&String(p.purchaseId||"")===id),st=String(row?.status||"").toUpperCase();
+  if(st==="SUCCESS"){v140ShowLines("v140BuyResult",[{text:translateText("Malipo yamethibitishwa. SMS zimeongezwa kwenye salio la DarSMS.")}]);return}
+  if(st==="FAILED"||st==="CANCELLED"){v140ShowLines("v140BuyResult",[{bad:true,text:translateText("Malipo hayakukamilika")+" ("+translateText(v140PurchaseLabel(st))+"). "+translateText("Hakuna SMS zilizoongezwa.")}]);return}
+  if(count<11)v140WatchPurchase(run,id,lines,count+1);
+ },15000);
+}
 function v95sendBulk(){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  const nums=list.map(c=>c.phone).join(","),ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
  location.href=ios?`sms:/open?addresses=${nums}&body=${encodeURIComponent(t)}`:`sms:${nums}?body=${encodeURIComponent(t)}`}
@@ -3500,5 +3592,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=139"></script></body>
+</script><script src="online-support.js?v=140"></script></body>
 </html>

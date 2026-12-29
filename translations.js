@@ -167,3 +167,29 @@ Object.assign(MPA_TRANSLATIONS,{
  "Zinazosubiri kutumwa":"Waiting to be sent",
  "Ratiba ya Supabase haijawekwa; SMS hutumwa mfumo ukiwa wazi tu.":"The Supabase schedule is not set; SMS are sent only while the app is open."
 });
+Object.assign(MPA_TRANSLATIONS,{
+"Nunua SMS":"Buy SMS",
+"Admin pekee anaweza kununua SMS.":"Only Admin can buy SMS.",
+"Idadi ya SMS":"Number of SMS",
+"Namba ya simu ya kulipia":"Phone number to pay with",
+"DarSMS itatuma ombi la malipo kwenye simu hiyo na kuonyesha kiasi. Pesa hutoka tu ukiweka PIN yako.":"DarSMS will send a payment request to that phone and show the amount. Money leaves only when you enter your PIN.",
+"Andika idadi ya SMS unazotaka kununua.":"Enter the number of SMS you want to buy.",
+"DarSMS huuza kuanzia SMS 200.":"DarSMS sells from 200 SMS.",
+"Idadi ni kubwa mno; kagua namba uliyoandika.":"The quantity is too large; check the number you entered.",
+"Namba ya simu ya kulipia si sahihi.":"The phone number to pay with is not valid.",
+"Supabase bado ina code ya zamani ya mpa-auto-sms. Bandika code ya V140 kisha Deploy ili uweze kununua SMS.":"Supabase still has the old mpa-auto-sms code. Paste the V140 code, then Deploy, to be able to buy SMS.",
+"Ununuzi wa mwisho":"Last purchase",
+"inasubiri malipo":"waiting for payment",
+"imelipwa":"paid",
+"imeshindikana":"failed",
+"imesitishwa":"cancelled",
+"Ombi la malipo litatumwa kwenye":"The payment request will be sent to",
+"Inatuma ombi la malipo...":"Sending the payment request...",
+"Jibu la ununuzi halijafika. Usirudie kabla ya kuangalia simu yako na ununuzi wa mwisho hapo juu. Kama Supabase bado ina code ya zamani, bandika code ya V140.":"The purchase answer did not arrive. Do not repeat before checking your phone and the last purchase above. If Supabase still has the old code, paste the V140 code.",
+"DarSMS haikuthibitisha ununuzi.":"DarSMS did not confirm the purchase.",
+"Ombi la malipo limetumwa kwenye simu":"The payment request was sent to phone",
+"Weka PIN kwenye simu kukamilisha. Salio huongezeka malipo yakithibitishwa.":"Enter your PIN on the phone to finish. The balance grows once the payment is confirmed.",
+"Malipo yamethibitishwa. SMS zimeongezwa kwenye salio la DarSMS.":"Payment confirmed. The SMS were added to your DarSMS balance.",
+"Malipo hayakukamilika":"The payment was not completed",
+"Hakuna SMS zilizoongezwa.":"No SMS were added."
+});
