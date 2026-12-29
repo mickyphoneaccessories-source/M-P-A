@@ -193,3 +193,11 @@ Object.assign(MPA_TRANSLATIONS,{
 "Malipo hayakukamilika":"The payment was not completed",
 "Hakuna SMS zilizoongezwa.":"No SMS were added."
 });
+
+Object.assign(MPA_TRANSLATIONS,{
+"Makadirio":"Estimate",
+"bila VAT":"excluding VAT",
+"Andika SMS 200 au zaidi kuona bei.":"Enter 200 SMS or more to see the price.",
+"Bei ni makadirio ya DarSMS bila VAT. Hakikisha kiasi rasmi kwenye ombi la malipo kabla ya kuweka PIN.":"Prices are DarSMS estimates excluding VAT. Check the official amount on the payment request before entering your PIN.",
+"Hakikisha kiasi rasmi kabla ya kuweka PIN.":"Check the official amount before entering your PIN."
+});
