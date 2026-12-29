@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V136 • Micky Phone Accessories</title>
+<title>M-P-A V137 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -167,6 +167,28 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 .v98-pick img{width:42px;height:42px;border-radius:10px;object-fit:cover}
 .v98-pick.on{background:#eaf1ff}
 .receipt-brand img{object-fit:contain;border-radius:0}.receipt-business-number{margin-top:2px;text-align:right;font-size:11px}.receipt-actions .btn[aria-busy="true"]{opacity:.75}.receipt-capture{position:fixed;left:-10000px;top:0;width:640px;--fontScale:1;background:var(--card);color:var(--ink);pointer-events:none}.receipt-capture .receipt-sheet{width:640px;padding:24px;font-size:16px}.receipt-capture .receipt-head{flex-wrap:nowrap}.receipt-capture .receipt-brand{min-width:0;flex:1}.receipt-capture .receipt-brand img{width:64px;height:64px;flex:none}.receipt-capture .receipt-meta{flex:none}.receipt-capture .receipt-table{font-size:14px}.receipt-capture .receipt-foot{font-size:14px}.receipt-capture .receipt-table th:first-child{width:5%}.receipt-capture .receipt-table th:nth-child(2){width:35%}.notice{z-index:400}.receipt-image-preview{z-index:450;align-items:center;overflow:auto;padding:20px}.receipt-image-preview img{display:block;width:min(640px,100%);height:auto;max-height:none;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}@media(max-width:440px){.receipt-brand{min-width:0}.receipt-brand img{flex:none}.receipt-table th:nth-child(n+3),.receipt-table td:nth-child(n+3){font-size:11px}}
+</style>
+<style id="v137Style">
+/* V137: muonekano uliolainishwa - rangi, vivuli na mpangilio pekee; hakuna tabia iliyobadilishwa. */
+:root{--v137-shadow:0 1px 2px rgba(15,23,42,.05),0 6px 16px rgba(15,23,42,.05);--v137-line:#e7eaf0}
+.hero{background:linear-gradient(135deg,#d6f7dc 0%,#e3f1ff 100%);box-shadow:var(--v137-shadow)}
+.quick{border-color:var(--v137-line);box-shadow:var(--v137-shadow)}
+.card{border-color:var(--v137-line);box-shadow:var(--v137-shadow)}
+.sum{border:1px solid rgba(15,23,42,.06)}
+.sectiontitle{letter-spacing:-.01em}
+.settings-group-title{color:#64748b;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:26px 12px 8px}
+.settings-ios-list{border:1px solid var(--v137-line);border-radius:16px;box-shadow:var(--v137-shadow)}
+.settings-ios-list>button{transition:background .12s}
+.settings-ios-list>button:active{background:#f1f4f9}
+.settings-ios-list>button>b{color:#b6bcc8;font-weight:600}
+.setting-icon{width:38px;height:38px;border-radius:11px;font-size:19px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -12px 14px rgba(0,0,0,.08),0 2px 6px rgba(15,23,42,.14)}
+.setting-main{font-weight:600}
+.setting-main small{color:#8a909c;font-weight:400}
+.settings-ios-list>button>b#v104SoundName{font-size:14px;font-weight:500;color:#64748b;max-width:46%;text-align:right;line-height:1.25}
+.v94-r:has(>input[type=checkbox]){justify-content:flex-start;align-items:center}
+.v94-r>input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--blue)}
+.v137-status{background:#f1f5ff;border:1px solid #d9e3ff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.4;color:#1e293b;display:grid;gap:4px}
+.v137-status .v137-bad{color:#b4232f;font-weight:600}
 </style>
 </head>
 <body>
@@ -598,11 +620,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=136"></script>
+<script src="translations.js?v=137"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V136";
+const MPA_APP_VERSION = "V137";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -3340,25 +3362,62 @@ function v106openAutoSms(){
  if(!isRealAdmin()){toast(translateText("Admin pekee anaweza kubadilisha SMS otomatiki."));return}
  const c={stockEnabled:true,debtEnabled:true,provider:"darsms",adminPhone:"+255767203506",...smsAutomation};
  v94modal(`<div class="modalhead"><h2>${translateText("SMS otomatiki")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
- <p class="muted">${translateText("Chagua huduma na arifa unazotaka. Ratiba ya Supabase ndiyo hutuma hata app ikifungwa.")}</p>
+ <p class="muted">${translateText("Hutumwa yenyewe kila saa kati ya 08:00 na 20:00 mfumo ukiwa wazi. Ratiba ya Supabase huiwezesha hata mfumo ukifungwa.")}</p>
+ <div id="v137AutoStatus" class="v137-status" role="status">${translateText("Inakagua hali ya SMS otomatiki...")}</div>
  <label class="v94-r" style="align-items:center;gap:10px"><input id="v106StockOn" type="checkbox" ${c.stockEnabled!==false?"checked":""}><span><b>${translateText("Stock chini ya 5")}</b><br><small class="muted">${translateText("Admin apate SMS bidhaa inaposhuka chini ya 5")}</small></span></label>
  <label class="v94-r" style="align-items:center;gap:10px"><input id="v106DebtOn" type="checkbox" ${c.debtEnabled!==false?"checked":""}><span><b>${translateText("Mikumbusho ya madeni")}</b><br><small class="muted">${translateText("Mteja akumbushwe kila baada ya siku 3")}</small></span></label>
- <div class="field"><label>${translateText("Huduma ya kutumia")}</label><select id="v106Provider"><option value="darsms" ${c.provider==="darsms"?"selected":""}>DarSMS</option><option value="swala" ${c.provider==="swala"?"selected":""}>SwalaSMS</option></select></div>
- <div class="field"><label>${translateText("Namba ya Admin ya kupokea arifa za stock")}</label><input id="v106AdminPhone" type="tel" inputmode="tel" value="${esc(c.adminPhone||"+255767203506")}" placeholder="+2557xxxxxxxx"></div>
+ <div class="field"><label for="v106Provider">${translateText("Huduma ya kutumia")}</label><select id="v106Provider"><option value="darsms" ${c.provider==="darsms"?"selected":""}>DarSMS</option><option value="swala" ${c.provider==="swala"?"selected":""}>SwalaSMS</option></select></div>
+ <div class="field"><label for="v106AdminPhone">${translateText("Namba ya Admin ya kupokea arifa za stock")}</label><input id="v106AdminPhone" type="tel" inputmode="tel" value="${esc(c.adminPhone||"+255767203506")}" placeholder="+2557xxxxxxxx"></div>
  <button id="v106SaveAuto" class="btn blue" style="width:100%;padding:14px" onclick="v106saveAutoSms()">${translateText("Hifadhi mipangilio")}</button>
  <button id="v106RunAuto" class="btn" style="width:100%;padding:14px;margin-top:8px" onclick="v106runAutoSms()">${translateText("Kagua na tuma zinazostahili sasa")}</button>
- <p class="muted" style="font-size:12px">${translateText("Kitufe cha mwisho kinaweza kutuma SMS halisi na kutumia salio. Kwa kazi otomatiki, sakinisha mpa-auto-sms na ratiba kutoka sms-setup.")}</p>`)
+ <p class="muted" style="font-size:12px">${translateText("Kitufe cha mwisho kinaweza kutuma SMS halisi na kutumia salio.")}</p>`);
+ v137LoadAutoStatus();
 }
 async function v106saveAutoSms(closeAfter=true){
  if(!isRealAdmin())return false;
  const phone=v94intl(document.getElementById("v106AdminPhone")?.value||"");
  if(!/^255\d{9}$/.test(phone)){toast(translateText("Weka namba sahihi ya Admin, mfano +255767203506."));return false}
  const btn=document.getElementById("v106SaveAuto");if(btn)btn.disabled=true;
+ const before=smsAutomation;
  smsAutomation={stockEnabled:document.getElementById("v106StockOn")?.checked===true,debtEnabled:document.getElementById("v106DebtOn")?.checked===true,provider:document.getElementById("v106Provider")?.value==="swala"?"swala":"darsms",adminPhone:"+"+phone};
- v104setPref("smsProvider",smsAutomation.provider);
  const r=await saveCloudState().catch(()=>({ok:false}));if(btn)btn.disabled=false;
- if(!r?.ok){toast(translateText("Mipangilio haijahifadhiwa. Jaribu tena."));return false}
+ if(!r?.ok){smsAutomation=before;toast(translateText("Mipangilio haijahifadhiwa. Jaribu tena."));return false}
+ v104setPref("smsProvider",smsAutomation.provider);
  if(closeAfter)v94closeModal();toast(translateText("Mipangilio ya SMS otomatiki imehifadhiwa")+" ✓");return true
+}
+// V137: kosa la huduma ya SMS otomatiki hutajwa kwa jina lake, si "haijafanya kazi" pekee.
+async function v137AutoProblem(error){
+ const status=Number(error?.context?.status||0);let detail="";
+ try{const body=await error.context.clone().json();detail=String(body?.error||body?.message||"")}catch(e){}
+ if(status===404)return translateText("Huduma ya mpa-auto-sms haijawekwa kwenye Supabase. Fuata hatua za MAELEZO-V137.");
+ if(status===405)return translateText("Supabase ina code ya zamani ya mpa-auto-sms. Bandika code mpya ya V137 kisha Deploy.");
+ if(status===401||status===403)return detail||translateText("Ingia upya kama Admin.");
+ if(!status)return translateText("Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.");
+ return detail||String(error?.message||error||"")
+}
+function v137AutoWhen(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return "";try{return d.toLocaleString("en-GB",{timeZone:"Africa/Dar_es_Salaam",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return d.toISOString().slice(0,16).replace("T"," ")}}
+function v137AutoStatusLines(data){
+ const lines=[],need=data.provider==="swala"?"swala":"darsms",name=need==="swala"?"SwalaSMS":"DarSMS";
+ if(data.secrets&&data.secrets[need]!==true)lines.push({bad:true,text:translateText("Funguo za siri za huduma hii hazijawekwa kwenye Supabase")+": "+name});
+ if(!data.saved)lines.push({bad:true,text:translateText("Mipangilio bado haijahifadhiwa; gusa Hifadhi mipangilio ili SMS zianze.")});
+ const last=data.lastRun;
+ if(last?.at){lines.push({text:translateText("Ukaguzi wa mwisho")+": "+v137AutoWhen(last.at)+" — "+Number(last.stockSent||0)+" "+translateText("SMS za stock")+", "+Number(last.debtSent||0)+" "+translateText("za madeni")});for(const e of (last.errors||[]).slice(0,2))lines.push({bad:true,text:String(e)})}
+ else lines.push({text:translateText("Bado hakuna ukaguzi uliofanyika.")});
+ lines.push({text:translateText("Zinazosubiri kutumwa")+": "+Number(data.stockPending||0)+" "+translateText("SMS za stock")+", "+Number(data.debtPending||0)+" "+translateText("za madeni")});
+ if(data.secrets&&data.secrets.schedule!==true)lines.push({text:translateText("Ratiba ya Supabase haijawekwa; SMS hutumwa mfumo ukiwa wazi tu.")});
+ return lines
+}
+async function v137LoadAutoStatus(){
+ const box=()=>document.getElementById("v137AutoStatus");if(!box()||!isRealAdmin())return;
+ let lines;
+ try{
+  const {data,error}=await sbClient.functions.invoke("mpa-auto-sms",{method:"GET"});
+  if(error)lines=[{bad:true,text:await v137AutoProblem(error)}];
+  else if(data?.error)lines=[{bad:true,text:String(data.error)}];
+  else lines=v137AutoStatusLines(data||{});
+ }catch(e){lines=[{bad:true,text:translateText("Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.")}]}
+ const el=box();if(!el)return;
+ el.replaceChildren(...lines.map(l=>{const row=document.createElement("div");row.className=l.bad?"v137-bad":"";row.textContent=l.text;return row}));
 }
 async function v106runAutoSms(){
  if(!await v106saveAutoSms(false))return;
@@ -3366,12 +3425,31 @@ async function v106runAutoSms(){
  const btn=document.getElementById("v106RunAuto");if(btn)btn.disabled=true;
  try{
   const {data,error}=await sbClient.functions.invoke("mpa-auto-sms",{body:{}});
-  if(error){let m=error.message;try{const b=await error.context.clone().json();m=b.error||m}catch(e){}throw new Error(m)}
+  if(error)throw new Error(typeof v137AutoProblem==="function"?await v137AutoProblem(error):error.message);
   if(data?.error)throw new Error(data.error);
   alert(translateText("Ukaguzi umekamilika")+": "+Number(data?.stockSent||0)+" "+translateText("SMS za stock")+", "+Number(data?.debtSent||0)+" "+translateText("za madeni")+"."+(data?.errors?.length?"\n"+translateText("Baadhi hazijatumwa; kagua Secrets na salio.")+"\n"+data.errors.slice(0,6).map(e=>String(e)).join("\n"):""));
  }catch(e){alert(translateText("SMS otomatiki haijafanya kazi")+": "+String(e?.message||e))}
- finally{if(btn)btn.disabled=false}
+ finally{if(btn)btn.disabled=false;if(typeof v137LoadAutoStatus==="function")v137LoadAutoStatus()}
 }
+// V137: mfumo ukiwa wazi huiomba huduma ikague yenyewe, mara moja kwa dakika 50, saa 08:00-20:00 Tanzania.
+// Huduma ndiyo huamua kama kuna cha kutuma na huzuia kurudia; hapa hakuna SMS inayotungwa.
+const V137_AUTO_GAP=50*60*1000;let v137AutoBusy=false;
+function v137AutoDue(nowMs=Date.now()){
+ if(typeof authProfile==="undefined"||!authProfile||!sbClient||navigator.onLine===false||document.hidden)return false;
+ const hour=(new Date(nowMs).getUTCHours()+3)%24;if(hour<8||hour>20)return false;
+ let last=0;try{last=Number(localStorage.getItem("mpaAutoSmsTick")||0)}catch(e){}
+ return !(last>0&&nowMs-last<V137_AUTO_GAP&&nowMs>=last)
+}
+async function v137AutoTick(){
+ if(v137AutoBusy||!v137AutoDue())return false;
+ v137AutoBusy=true;try{localStorage.setItem("mpaAutoSmsTick",String(Date.now()))}catch(e){}
+ try{await sbClient.functions.invoke("mpa-auto-sms",{body:{auto:true}})}catch(e){}
+ finally{v137AutoBusy=false}
+ return true
+}
+(function(){const start=startSupabaseRealtime;startSupabaseRealtime=function(){const r=start.apply(this,arguments);setTimeout(v137AutoTick,4000);return r};
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(v137AutoTick,1500)});
+ setInterval(v137AutoTick,10*60*1000)})();
 (function(){const _sp=showPage;window.showPage=showPage=function(id){const r=_sp.apply(this,arguments);if(id==="settings")v104syncSettingsUI();return r};if(document.readyState!=="loading")v104syncSettingsUI();else document.addEventListener("DOMContentLoaded",v104syncSettingsUI)})();
 
 
@@ -3391,5 +3469,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=136"></script></body>
+</script><script src="online-support.js?v=137"></script></body>
 </html>

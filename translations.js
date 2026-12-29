@@ -145,3 +145,19 @@ Object.assign(MPA_TRANSLATIONS,{
  "Lengo limebadilishwa kwenye kifaa kingine; fungua tena baada ya kusasisha.":"The goal changed on another device; refresh and reopen it.",
  "Mwezi umebadilika; fungua tena lengo la mwezi huu.":"The month changed; reopen this month's goal."
 });
+
+Object.assign(MPA_TRANSLATIONS,{
+ "Hutumwa yenyewe kila saa kati ya 08:00 na 20:00 mfumo ukiwa wazi. Ratiba ya Supabase huiwezesha hata mfumo ukifungwa.":"Sent automatically every hour between 08:00 and 20:00 while the app is open. The Supabase schedule also sends when the app is closed.",
+ "Inakagua hali ya SMS otomatiki...":"Checking automatic SMS status...",
+ "Kitufe cha mwisho kinaweza kutuma SMS halisi na kutumia salio.":"The last button can send real SMS and use your balance.",
+ "Huduma ya mpa-auto-sms haijawekwa kwenye Supabase. Fuata hatua za MAELEZO-V137.":"The mpa-auto-sms service is not installed on Supabase. Follow the steps in MAELEZO-V137.",
+ "Supabase ina code ya zamani ya mpa-auto-sms. Bandika code mpya ya V137 kisha Deploy.":"Supabase has the old mpa-auto-sms code. Paste the new V137 code and Deploy.",
+ "Ingia upya kama Admin.":"Sign in again as Admin.",
+ "Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.":"The automatic SMS service did not respond; check the network and try again.",
+ "Funguo za siri za huduma hii hazijawekwa kwenye Supabase":"The secret keys for this provider are not set on Supabase",
+ "Mipangilio bado haijahifadhiwa; gusa Hifadhi mipangilio ili SMS zianze.":"Settings are not saved yet; tap Save settings to start the SMS.",
+ "Ukaguzi wa mwisho":"Last check",
+ "Bado hakuna ukaguzi uliofanyika.":"No check has run yet.",
+ "Zinazosubiri kutumwa":"Waiting to be sent",
+ "Ratiba ya Supabase haijawekwa; SMS hutumwa mfumo ukiwa wazi tu.":"The Supabase schedule is not set; SMS are sent only while the app is open."
+});
