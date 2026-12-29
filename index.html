@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V138 • Micky Phone Accessories</title>
+<title>M-P-A V139 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -194,6 +194,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 .settings-version{font-size:14px}
 .v94-r:has(>input[type=checkbox]){justify-content:flex-start;align-items:center}
 .v94-r>input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--blue)}
+.v137-status[hidden]{display:none!important}
 .v137-status{background:#f1f5ff;border:1px solid #d9e3ff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.4;color:#1e293b;display:grid;gap:4px}
 .v137-status .v137-bad{color:#b4232f;font-weight:600}
 </style>
@@ -627,11 +628,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=138"></script>
+<script src="translations.js?v=139"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V138";
+const MPA_APP_VERSION = "V139";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -3160,7 +3161,29 @@ function openBulkSms(){if(!isRealAdmin()){toast("Admin pekee anatuma SMS kwa wat
  <div class="v125-selection"><label class="v94-r"><input id="v99SelectAll" type="checkbox" onchange="v99selectAll(this.checked)"><b>${translateText("Chagua wote")}</b><span id="v99SelectedCount" class="muted"></span></label><button id="v125SmsDelete" type="button" class="btn v125-sms-delete" hidden disabled aria-label="${esc(translateText("Futa namba zilizochaguliwa"))}" title="${esc(translateText("Futa namba zilizochaguliwa"))}" onclick="v125deleteSelectedSms()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div>
  <div id="v99Recipients" data-no-pull style="max-height:30vh;overflow:auto;margin:8px 0 12px"></div>
  <div class="field"><label>${translateText("Ujumbe")}</label><textarea id="v95BulkText" rows="5" maxlength="1600">${esc(MPA_SMS_SHOP+":\n")}</textarea><div id="v113CapsHint" class="muted" style="font-size:13px;margin-top:4px">${translateText("SwalaSMS hukataa ujumbe wenye herufi kubwa nyingi; andika kwa herufi za kawaida.")}</div></div>
- <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div>`);v112renderSmsRecipients()}
+ <div class="muted" style="margin-bottom:6px">${translateText("Tuma kwa jina la duka kupitia")}:</div><div class="two" style="margin-bottom:8px"><button id="v96BulkBtn" class="btn" style="background:#111;color:#f5c400;padding:14px" onclick="v96bulkDarsms('darsms')">📨 DarSMS</button><button id="v104BulkSwala" class="btn" style="background:#0b6b3a;color:#fff;padding:14px" onclick="v96bulkDarsms('swala')">📨 SwalaSMS</button></div><div class="two"><button class="btn blue" style="padding:14px" onclick="v95sendBulk()">✉️ ${translateText("Tuma SMS")}</button><button class="btn" style="padding:14px" onclick="v95copyBulk()">📋 ${translateText("Nakili ujumbe")}</button></div>
+ <button id="v139BalanceBtn" class="btn" type="button" style="width:100%;padding:12px;margin-top:10px" onclick="v139SmsBalance()">${translateText("Angalia salio la SMS")}</button><div id="v139Balance" class="v137-status" role="status" hidden style="margin-top:8px"></div>`);v112renderSmsRecipients()}
+// V139: salio la DarSMS na SwalaSMS husomwa kwa GET pekee kutoka mpa-auto-sms; halitumi SMS.
+function v139BalanceLines(data){
+ if(!data||!data.balances||typeof data.balances!=="object")return [{bad:true,text:translateText("Supabase bado ina code ya zamani ya mpa-auto-sms; bandika code mpya kisha Deploy ili salio lionekane.")}];
+ return [["darsms","DarSMS"],["swala","SwalaSMS"]].map(([key,name])=>{const b=data.balances[key]||{};const n=Number(b.balance);
+  return b.ok===true&&Number.isFinite(n)?{text:name+": "+translateText("zimebaki")+" "+n.toLocaleString("en-US")+" SMS"}:{bad:true,text:String(b.error||(name+": "+translateText("salio halijapatikana.")))}})
+}
+async function v139SmsBalance(){
+ if(!isRealAdmin())return;
+ const btn=document.getElementById("v139BalanceBtn"),box=document.getElementById("v139Balance");if(!box||btn?.disabled)return;
+ if(btn)btn.disabled=true;box.hidden=false;box.textContent=translateText("Inakagua salio...");
+ let lines;
+ try{
+  const {data,error}=await sbClient.functions.invoke("mpa-auto-sms?balance=1",{method:"GET"});
+  if(error)lines=[{bad:true,text:await v137AutoProblem(error)}];
+  else if(data?.error)lines=[{bad:true,text:String(data.error)}];
+  else lines=v139BalanceLines(data);
+ }catch(e){lines=[{bad:true,text:translateText("Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.")}]}
+ if(btn)btn.disabled=false;
+ const el=document.getElementById("v139Balance");if(!el)return;
+ el.replaceChildren(...lines.map(l=>{const row=document.createElement("div");row.className=l.bad?"v137-bad":"";row.textContent=l.text;return row}));
+}
 function v95sendBulk(){const list=v99selectedPhones(),t=document.getElementById("v95BulkText").value.trim();if(!t){toast("Andika ujumbe.");return}if(!list.length){toast("Chagua angalau mteja mmoja.");return}
  const nums=list.map(c=>c.phone).join(","),ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
  location.href=ios?`sms:/open?addresses=${nums}&body=${encodeURIComponent(t)}`:`sms:${nums}?body=${encodeURIComponent(t)}`}
@@ -3371,7 +3394,7 @@ function v106openAutoSms(){
  v94modal(`<div class="modalhead"><h2>${translateText("SMS otomatiki")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
  <p class="muted">${translateText("Hutumwa yenyewe kila saa kati ya 08:00 na 20:00 mfumo ukiwa wazi. Ratiba ya Supabase huiwezesha hata mfumo ukifungwa.")}</p>
  <div id="v137AutoStatus" class="v137-status" role="status">${translateText("Inakagua hali ya SMS otomatiki...")}</div>
- <label class="v94-r" style="align-items:center;gap:10px"><input id="v106StockOn" type="checkbox" ${c.stockEnabled!==false?"checked":""}><span><b>${translateText("Stock chini ya 5")}</b><br><small class="muted">${translateText("Admin apate SMS bidhaa inaposhuka chini ya 5")}</small></span></label>
+ <label class="v94-r" style="align-items:center;gap:10px"><input id="v106StockOn" type="checkbox" ${c.stockEnabled!==false?"checked":""}><span><b>${translateText("Stock chini ya 2")}</b><br><small class="muted">${translateText("Admin apate SMS mara moja bidhaa ikibaki 1, SMS moja kwa kila kundi")}</small></span></label>
  <label class="v94-r" style="align-items:center;gap:10px"><input id="v106DebtOn" type="checkbox" ${c.debtEnabled!==false?"checked":""}><span><b>${translateText("Mikumbusho ya madeni")}</b><br><small class="muted">${translateText("Mteja akumbushwe kila baada ya siku 3")}</small></span></label>
  <div class="field"><label for="v106Provider">${translateText("Huduma ya kutumia")}</label><select id="v106Provider"><option value="darsms" ${c.provider==="darsms"?"selected":""}>DarSMS</option><option value="swala" ${c.provider==="swala"?"selected":""}>SwalaSMS</option></select></div>
  <div class="field"><label for="v106AdminPhone">${translateText("Namba ya Admin ya kupokea arifa za stock")}</label><input id="v106AdminPhone" type="tel" inputmode="tel" value="${esc(c.adminPhone||"+255767203506")}" placeholder="+2557xxxxxxxx"></div>
@@ -3396,8 +3419,8 @@ async function v106saveAutoSms(closeAfter=true){
 async function v137AutoProblem(error){
  const status=Number(error?.context?.status||0);let detail="";
  try{const body=await error.context.clone().json();detail=String(body?.error||body?.message||"")}catch(e){}
- if(status===404)return translateText("Huduma ya mpa-auto-sms haijawekwa kwenye Supabase. Fuata hatua za MAELEZO-V137.");
- if(status===405)return translateText("Supabase ina code ya zamani ya mpa-auto-sms. Bandika code mpya ya V137 kisha Deploy.");
+ if(status===404)return translateText("Huduma ya mpa-auto-sms haijawekwa kwenye Supabase. Fuata hatua za faili la MAELEZO.");
+ if(status===405)return translateText("Supabase ina code ya zamani ya mpa-auto-sms. Bandika code mpya kisha Deploy.");
  if(status===401||status===403)return detail||translateText("Ingia upya kama Admin.");
  if(!status)return translateText("Huduma ya SMS otomatiki haijajibu; kagua mtandao kisha ujaribu tena.");
  return detail||String(error?.message||error||"")
@@ -3407,6 +3430,7 @@ function v137AutoStatusLines(data){
  const lines=[],need=data.provider==="swala"?"swala":"darsms",name=need==="swala"?"SwalaSMS":"DarSMS";
  if(data.secrets&&data.secrets[need]!==true)lines.push({bad:true,text:translateText("Funguo za siri za huduma hii hazijawekwa kwenye Supabase")+": "+name});
  if(!data.saved)lines.push({bad:true,text:translateText("Mipangilio bado haijahifadhiwa; gusa Hifadhi mipangilio ili SMS zianze.")});
+ if(Number(data.stockLimit)!==2)lines.push({bad:true,text:translateText("Supabase bado ina code ya zamani (stock chini ya 5). Bandika code mpya ya mpa-auto-sms kisha Deploy.")});
  const last=data.lastRun;
  if(last?.at){lines.push({text:translateText("Ukaguzi wa mwisho")+": "+v137AutoWhen(last.at)+" — "+Number(last.stockSent||0)+" "+translateText("SMS za stock")+", "+Number(last.debtSent||0)+" "+translateText("za madeni")});for(const e of (last.errors||[]).slice(0,2))lines.push({bad:true,text:String(e)})}
  else lines.push({text:translateText("Bado hakuna ukaguzi uliofanyika.")});
@@ -3476,5 +3500,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=138"></script></body>
+</script><script src="online-support.js?v=139"></script></body>
 </html>
