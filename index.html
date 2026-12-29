@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V141 • Micky Phone Accessories</title>
+<title>M-P-A V142 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -239,7 +239,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <header class="header">
   <div class="brandrow">
     <div class="avatar"><img src="logo.png" alt="M-P-A logo"></div>
-    <div class="brandtext"><b>Micky Phone Accessories</b><small id="userLine">Ilembula • <span data-runtime-copy id="roleText">Msimamizi</span> • <span id="userText">admin</span></small></div>
+    <div class="brandtext"><b data-runtime-copy>Micky Phone Accessories</b><small id="userLine">Ilembula • <span data-runtime-copy id="roleText">Msimamizi</span> • <span id="userText">admin</span></small></div>
     <div class="headactions">
       <button class="iconbtn" onclick="showPage('notifications',null);markNotificationsRead()" aria-label="Notifications">🔔<span id="notifDot" class="dot hidden"></span></button>
       <button class="iconbtn" onclick="showPage('help',null)" aria-label="Msaada na huduma">🎧</button>
@@ -481,7 +481,6 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <button onclick="showPage('reports',null)"><span class="setting-icon" style="background:#2450ff">⌁</span><span class="setting-main">Ripoti <small>- Ripoti</small></span><b>›</b></button>
         <button onclick="showPage('purchases',null)"><span class="setting-icon" style="background:#b400ff">🛒</span><span class="setting-main">Manunuzi <small>- Manunuzi</small></span><b>›</b></button>
         <button onclick="showPage('deleted',null)"><span class="setting-icon" style="background:#ff3040">▣</span><span class="setting-main">Zilizofutwa na kusawazishwa</span><b>›</b></button>
-        <button id="archivedProductsBtn" onclick="openArchivedProducts()"><span class="setting-icon" style="background:#6b7280">🗑</span><span class="setting-main">Bidhaa zilizofutwa <small>- Rudisha au futa kabisa</small></span><b>›</b></button>
         <button onclick="showPage('stockTools',null)"><span class="setting-icon" style="background:#e4c20e">✎</span><span class="setting-main">Stock <small>- Hariri na bidhaa zilizoharibika</small></span><b>›</b></button>
         <button type="button" onclick="toggleSettingsPanel('storePanel')"><span class="setting-icon" style="background:#ff2b83">⌂</span><span class="setting-main">Jina la Duka</span><b>›</b></button>
         <div id="storePanel" class="settings-inline settings-subpanel" hidden><b>Jina la Duka</b><div class="field"><label>Jina la Store</label><input id="storeNameInput" placeholder="Micky Phone Accessories"></div><button class="btn blue" onclick="saveStore()">Hifadhi Store</button></div>
@@ -491,7 +490,6 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
       <div class="settings-group-title">RASILIMALI WATU</div>
       <div class="settings-ios-list">
         <button onclick="showPage('users',null)"><span class="setting-icon" style="background:#2450ff">👥</span><span class="setting-main">Wauzaji wa dukani <small>- Watumiaji</small></span><b>›</b></button>
-        <button onclick="toast('Suppliers & Wakopeshaji: tutaunganisha hapa.')"><span class="setting-icon" style="background:#999">●</span><span class="setting-main">Wasambazaji na wakopeshaji</span><b>›</b></button>
       </div>
       <div class="settings-group-title">ZIADA</div>
       <div class="settings-ios-list">
@@ -500,8 +498,6 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <button onclick="v104openBinCard()"><span class="setting-icon" style="background:#0f766e">▦</span><span class="setting-main">Bin Card <small>- Stock inayolingia na kutoka</small></span><b>›</b></button>
         <button onclick="v106openAutoSms()"><span class="setting-icon" style="background:#0369a1">✉</span><span class="setting-main">SMS otomatiki <small>- Stock na madeni</small></span><b>›</b></button>
         <button type="button" onclick="v140openBuySms()"><span class="setting-icon" style="background:#111;color:#f5c400">＋</span><span class="setting-main">Nunua SMS <small>- DarSMS</small></span><b>›</b></button>
-        <button onclick="toast('Malipo - Banking: itaunganishwa hapa.')"><span class="setting-icon" style="background:#9fc1ff">👛</span><span class="setting-main">Malipo <small>- Banking</small></span><b>›</b></button>
-        <button onclick="toast('Alika Wafanyabiashara: tumia Ongeza Muuzaji.')"><span class="setting-icon" style="background:#2450ff">👥</span><span class="setting-main">Alika Wafanyabiashara</span><b>›</b></button>
         <button type="button" onclick="toggleSettingsPanel('languagePanel')"><span class="setting-icon" style="background:#111">🌐</span><span class="setting-main">Badilisha Lugha <small data-runtime-copy id="settingsLanguageValue" style="color:#11be27">Kiswahili</small></span><b>›</b></button>
         <div id="languagePanel" class="settings-inline settings-subpanel" hidden><b>Lugha</b><div class="langgrid"><button data-runtime-copy id="langSw" class="btn langbtn active" onclick="setLanguage('sw')">🇹🇿 Kiswahili</button><button data-runtime-copy id="langEn" class="btn langbtn" onclick="setLanguage('en')">🇬🇧 Kiingereza</button></div></div>
         <div id="branchesPanel" class="settings-inline settings-subpanel" hidden><b>Maduka yangu Mengine - Branches</b><div class="sectiontitle" style="font-size:16px">Matawi</div><div class="branch-create"><label for="branchName">Jina la tawi</label><input id="branchName" class="field" placeholder="Jina la tawi" maxlength="100"><button type="button" class="btn" onclick="addBranch()">＋ Ongeza Tawi</button></div><div id="branchList"></div><div class="field" style="margin-top:12px"><label>Branch inayotumika</label><select id="activeBranchSelect" onchange="setActiveBranch(this.value)"><option value="">Duka kuu</option></select></div></div>
@@ -633,7 +629,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V141";
+const MPA_APP_VERSION = "V142";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -2876,7 +2872,7 @@ function startSupabaseRealtime(){
 function render(){
  language=readLanguagePreference();
  syncAnalyticsAccess();
- const u=currentUserObj();const roleEl=document.getElementById("roleText");if(roleEl)roleEl.textContent=translateText(u.role==="admin"?"Msimamizi":"Mtumiaji");const userEl=document.getElementById("userText");if(userEl)userEl.textContent=u.username;const settingsUserEl=document.getElementById("settingsUser");if(settingsUserEl)settingsUserEl.textContent=u.username;const storeNameEl=document.getElementById("storeNameInput");if(storeNameEl)storeNameEl.value=storeName;renderBranches();
+ const u=currentUserObj();const roleEl=document.getElementById("roleText");if(roleEl)roleEl.textContent=translateText(u.role==="admin"?"Msimamizi":"Mtumiaji");const userEl=document.getElementById("userText");if(userEl)userEl.textContent=u.username;const settingsUserEl=document.getElementById("settingsUser");if(settingsUserEl)settingsUserEl.textContent=u.username;const storeNameEl=document.getElementById("storeNameInput");if(storeNameEl)storeNameEl.value=storeName;{const brandEl=document.querySelector(".brandtext b");if(brandEl&&brandEl.textContent!==storeName)brandEl.textContent=storeName;}renderBranches();
  refreshCategories();renderProducts();if(document.getElementById("onlineSale").classList.contains("active"))renderOnlineSale();updateSaleProducts();calculateSale();renderSalesHistory();renderLists();renderNotifications();renderMovements();renderUsers();if(document.getElementById("userDetail")?.classList.contains("active"))renderUserDetail();updateNotifDot();if(["reports","analyticsSales","analyticsProfit","analyticsProducts","analyticsExpenses","analyticsCustomers"].some(id=>document.getElementById(id)?.classList.contains("active")))initAnalytics();applyFontSize();
  applyLanguage();
  renderHomeDebts();
