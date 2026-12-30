@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V142 • Micky Phone Accessories</title>
+<title>M-P-A V143 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -629,7 +629,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V142";
+const MPA_APP_VERSION = "V143";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -3498,7 +3498,7 @@ function v106openAutoSms(){
  if(!isRealAdmin()){toast(translateText("Admin pekee anaweza kubadilisha SMS otomatiki."));return}
  const c={stockEnabled:true,debtEnabled:true,provider:"darsms",adminPhone:"+255767203506",...smsAutomation};
  v94modal(`<div class="modalhead"><h2>${translateText("SMS otomatiki")}</h2><button class="close" onclick="v94closeModal()">×</button></div>
- <p class="muted">${translateText("Hutumwa yenyewe kila saa kati ya 08:00 na 20:00 mfumo ukiwa wazi. Ratiba ya Supabase huiwezesha hata mfumo ukifungwa.")}</p>
+ <p class="muted">${translateText("Ukaguzi mmoja kwa siku kuanzia saa 08:00 Tanzania. Mfumo ukiwa umefungwa, ratiba ya Supabase inahitajika. Vikumbusho vya madeni hubaki kila siku 3.")}</p>
  <div id="v137AutoStatus" class="v137-status" role="status">${translateText("Inakagua hali ya SMS otomatiki...")}</div>
  <label class="v94-r" style="align-items:center;gap:10px"><input id="v106StockOn" type="checkbox" ${c.stockEnabled!==false?"checked":""}><span><b>${translateText("Stock chini ya 2")}</b><br><small class="muted">${translateText("Admin apate SMS mara moja bidhaa ikibaki 1, SMS moja kwa kila kundi")}</small></span></label>
  <label class="v94-r" style="align-items:center;gap:10px"><input id="v106DebtOn" type="checkbox" ${c.debtEnabled!==false?"checked":""}><span><b>${translateText("Mikumbusho ya madeni")}</b><br><small class="muted">${translateText("Mteja akumbushwe kila baada ya siku 3")}</small></span></label>
@@ -3568,19 +3568,19 @@ async function v106runAutoSms(){
  }catch(e){alert(translateText("SMS otomatiki haijafanya kazi")+": "+String(e?.message||e))}
  finally{if(btn)btn.disabled=false;if(typeof v137LoadAutoStatus==="function")v137LoadAutoStatus()}
 }
-// V137: mfumo ukiwa wazi huiomba huduma ikague yenyewe, mara moja kwa dakika 50, saa 08:00-20:00 Tanzania.
+// V143: ukaguzi mmoja kwa siku kuanzia 08:00 Tanzania; ukifungua baadaye hukagua siku iliyokosekana.
 // Huduma ndiyo huamua kama kuna cha kutuma na huzuia kurudia; hapa hakuna SMS inayotungwa.
-const V137_AUTO_GAP=50*60*1000;let v137AutoBusy=false;
+const V137_AUTO_GAP=24*60*60*1000;let v137AutoBusy=false;
 function v137AutoDue(nowMs=Date.now()){
  if(typeof authProfile==="undefined"||!authProfile||!sbClient||navigator.onLine===false||document.hidden)return false;
- const hour=(new Date(nowMs).getUTCHours()+3)%24;if(hour<8||hour>20)return false;
+ const local=new Date(nowMs+3*60*60*1000);if(local.getUTCHours()<8)return false;
  let last=0;try{last=Number(localStorage.getItem("mpaAutoSmsTick")||0)}catch(e){}
- return !(last>0&&nowMs-last<V137_AUTO_GAP&&nowMs>=last)
+ return !(last>0&&new Date(last+3*60*60*1000).toISOString().slice(0,10)===local.toISOString().slice(0,10))
 }
 async function v137AutoTick(){
  if(v137AutoBusy||!v137AutoDue())return false;
- v137AutoBusy=true;try{localStorage.setItem("mpaAutoSmsTick",String(Date.now()))}catch(e){}
- try{await sbClient.functions.invoke("mpa-auto-sms",{body:{auto:true}})}catch(e){}
+ v137AutoBusy=true;
+ try{const res=await sbClient.functions.invoke("mpa-auto-sms",{body:{auto:true}});if(!res.error&&res.data?.ok){try{localStorage.setItem("mpaAutoSmsTick",String(Date.now()))}catch(e){}}}catch(e){}
  finally{v137AutoBusy=false}
  return true
 }
