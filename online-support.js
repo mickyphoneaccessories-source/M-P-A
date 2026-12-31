@@ -324,11 +324,14 @@ function v144Item(raw,type){
  const name=String(raw?.name||"").trim().slice(0,120),note=String(raw?.note||"").trim().slice(0,160);
  const qtyText=String(raw?.qty??"").replace(/,/g,"").trim(),qty=qtyText===""?(type==="office"?NaN:1):Number(qtyText);
  if(!name)return {ok:false,error:"Andika jina la bidhaa."};
- if(type==="office"?(!/^\d+$/.test(qtyText)||!Number.isSafeInteger(qty)||qty<0):!v144Whole(qty))return {ok:false,error:type==="office"?"Andika idadi kwa namba kamili kuanzia 0.":"Idadi iwe namba kamili kuanzia 1."};
+ // V147: an office line may leave the quantity empty; the owner fills it in after confirming the order.
+ if(type==="office"&&qtyText==="")return {ok:true,item:{name,qty:null}};
+ if(type==="office"?(!/^\d+$/.test(qtyText)||!Number.isSafeInteger(qty)||qty<0):!v144Whole(qty))return {ok:false,error:type==="office"?"Andika idadi kwa namba kamili, au iache wazi.":"Idadi iwe namba kamili kuanzia 1."};
  const item={name,qty,...(type==="customer"?{note}:{})};
  if(type==="customer"){const priceText=String(raw?.price??"").replace(/,/g,"").trim();if(priceText!==""){const price=Number(priceText);if(!Number.isInteger(price)||price<0)return {ok:false,error:"Bei iwe namba kamili."};if(price>0)item.price=price;}}
  return {ok:true,item};
 }
+function v147HasQty(x){return x&&x.qty!==null&&x.qty!==undefined&&String(x.qty)!=="";}
 function v144Total(order){return (order?.items||[]).reduce((a,x)=>a+(Number(x.price)>0?Number(x.price)*Number(x.qty||0):0),0);}
 function v144Build(draft){
  const type=draft?.type==="office"?"office":"customer",items=[];
@@ -348,7 +351,7 @@ function v144Build(draft){
 function v144Text(o,shop,shopPhone){
  const office=o.type==="office",priced=(o.items||[]).filter(x=>Number(x.price)>0).length,total=v144Total(o);
  const lines=(o.items||[]).map((x,i)=>{
-  let s=(i+1)+". "+x.name+(office?" - vipande "+x.qty:" x "+x.qty);
+  let s=(i+1)+". "+x.name+(office?(v147HasQty(x)?" - vipande "+x.qty:""):" x "+x.qty);
   if(!office&&Number(x.price)>0)s+=" @ "+v144Money(x.price)+" = "+v144Money(Number(x.price)*Number(x.qty));
   return x.note?s+"\n   ("+x.note+")":s;});
  const out=[String(shop||"").toUpperCase(),(office?"ODA YA OFISI":"ODA YA MTEJA")+" NA. "+v144No(o.no),"Tarehe: "+v144Day(o.day),"Aliyeandaa: "+(o.by||"")];
@@ -366,9 +369,16 @@ function v144ShareUrl(kind,phone,text,ua){
 }
 // A seller's office order goes to the shop owner; the owner then chooses where the goods are collected.
 function v144SharePhone(o,admin,shopPhone){return o.type==="customer"?String(o.phone||""):admin?"":shopPhone;}
+// V147: seller -> boss flow. draft/rejected (seller may edit) -> pending -> accepted (owner edits, shares) or rejected.
+function v147SellerOpen(o){return !o.acceptedAt&&!["pending","accepted","done"].includes(String(o.status||"draft"));}
+function v147PendingList(orders){return (orders||[]).filter(o=>o&&o.type==="office"&&o.status==="pending").map(o=>({id:o.id,no:o.no,by:o.by,n:(o.items||[]).length}));}
+function v147ToBossApply(state,{id,user,nowIso}){const q=state.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(q.by!==user)return {error:"Oda hii si yako."};if(!v147SellerOpen(q))return {error:"Oda hii imeshatumwa kwa bosi."};q.status="pending";q.toBossAt=nowIso;return {id:q.id};}
+function v147DecideApply(state,{id,approve,admin,user,nowIso}){if(!admin)return {error:"Admin pekee."};const q=state.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(q.status!=="pending")return {error:"Oda hii haisubiri uamuzi tena."};if(approve){q.status="accepted";q.acceptedAt=nowIso;q.acceptedBy=user;}else{q.status="rejected";q.rejectedAt=nowIso;}return {id:q.id,approved:!!approve};}
+function v147AdminSees(o,me){return o.by===me||!!o.acceptedAt||["accepted","sent","done"].includes(String(o.status||"draft"));}
 function v144Apply(state,{id,built,user,admin,nowIso,day,newId}){
  if(id){const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return {error:"Oda hii haipo tena."};if(!admin&&o.by!==user)return {error:"Oda hii si yako."};if(o.status==="done")return {error:"Oda hii imekamilika; haiwezi kubadilishwa."};
-  Object.assign(o,{items:built.items,notes:built.notes,updatedAt:nowIso});if(o.type==="customer"){o.customer=built.customer;o.phone=built.phone;}return {id:o.id};}
+  if(!admin&&!v147SellerOpen(o))return {error:"Oda hii imeshatumwa kwa bosi; haiwezi kubadilishwa."};
+  Object.assign(o,{items:built.items,notes:built.notes,updatedAt:nowIso});if(!admin&&o.status==="rejected")o.status="draft";if(o.type==="customer"){o.customer=built.customer;o.phone=built.phone;}return {id:o.id};}
  if(state.orders.length>=V144_MAX_ORDERS)return {error:"Oda zimefika 200. Futa oda za zamani zilizokamilika kwanza."};
  const no=(Number(state.seq[built.type])||0)+1;state.seq[built.type]=no;
  state.orders.unshift({...built,id:newId,no,status:"draft",by:user,day,createdAt:nowIso});return {id:newId};
@@ -380,8 +390,8 @@ async function v144Mutate(change){
   const cur=await v144Read();if(!cur.ok)return cur;
   const state={orders:v108Copy(cur.orders),seq:{...cur.seq}},res=change(state)||{};
   if(res.error)return {ok:false,rejected:true,error:{message:translateText(res.error)}};
-  const row={scope:V144_SCOPE,payload:{orders:state.orders,seq:state.seq},updated_by:authProfile.id,updated_at:now().toISOString()};
-  const done=()=>{v144Orders=state.orders;v144Loaded=true;v144LoadedAt=Date.now();v144LoadError="";return {ok:true,result:res};};
+  const row={scope:V144_SCOPE,payload:{orders:state.orders,seq:state.seq,pending:v147PendingList(state.orders)},updated_by:authProfile.id,updated_at:now().toISOString()};
+  const done=()=>{v144Orders=state.orders;v144Loaded=true;v144LoadedAt=Date.now();v144LoadError="";v147SetPending(v147PendingList(state.orders));return {ok:true,result:res};};
   if(cur.exists){const w=await sbClient.from("mpa_app_state").update(row).eq("scope",V144_SCOPE).eq("updated_at",cur.at).select("updated_at").maybeSingle();if(w.error)return {ok:false,error:w.error};if(w.data)return done();}
   else{const w=await sbClient.from("mpa_app_state").insert(row);if(!w.error)return done();if(String(w.error.code)!=="23505")return {ok:false,error:w.error};}
  }
@@ -390,28 +400,31 @@ async function v144Mutate(change){
 function v144Load(force){
  if(!authProfile||!sbClient)return Promise.resolve({ok:false});if(v144LoadJob)return v144LoadJob;
  if(!force&&v144Loaded&&Date.now()-v144LoadedAt<60000)return Promise.resolve({ok:true});
- v144LoadJob=v144Read().then(r=>{v144LoadedAt=Date.now();if(r.ok){v144Orders=r.orders;v144Loaded=true;v144LoadError="";}else v144LoadError=v109ProblemText(r.error);v144Render(true);return r;},e=>{v144LoadedAt=Date.now();v144LoadError=v109ProblemText(e);v144Render(true);return {ok:false,error:e};}).finally(()=>{v144LoadJob=null;});
+ v144LoadJob=v144Read().then(r=>{v144LoadedAt=Date.now();if(r.ok){v144Orders=r.orders;v144Loaded=true;v144LoadError="";v147SetPending(v147PendingList(r.orders));}else v144LoadError=v109ProblemText(r.error);v144Render(true);return r;},e=>{v144LoadedAt=Date.now();v144LoadError=v109ProblemText(e);v144Render(true);return {ok:false,error:e};}).finally(()=>{v144LoadJob=null;});
  return v144LoadJob;
 }
 function v144Active(){return !!document.getElementById("orders")?.classList.contains("active");}
-function v144Mine(){const admin=isRealAdmin(),me=currentUser();return v144Orders.filter(o=>o.type==="office"&&(admin||o.by===me));}
+function v144Mine(){const admin=isRealAdmin(),me=currentUser();return v144Orders.filter(o=>o.type==="office"&&(admin?v147AdminSees(o,me):o.by===me));}
 function v144TypeLabel(type){return type==="office"?"Oda ya ofisi":"Oda kwa mteja";}
-function v144StatusLabel(s){return s==="done"?"Imekamilika":s==="sent"?"Imetumwa":"Rasimu";}
+function v144StatusLabel(s){return s==="done"?"Imekamilika":s==="sent"?"Imetumwa":s==="pending"?"Inasubiri bosi":s==="accepted"?"Imethibitishwa":s==="rejected"?"Imekataliwa":"Rasimu";}
 function v144OrderHtml(o,admin,me){
- const T=translateText,id=esc(String(o.id)),total=v144Total(o),own=admin||o.by===me,open=o.status!=="done";
- const items=(o.items||[]).map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}${x.note?` <small>(${esc(x.note)})</small>`:""}</span><b>× ${esc(String(x.qty))}</b></div>`).join("");
+ const T=translateText,id=esc(String(o.id)),own=admin||o.by===me,open=o.status!=="done",sellerOpen=!admin&&v147SellerOpen(o);
+ const items=(o.items||[]).map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}${x.note?` <small>(${esc(x.note)})</small>`:""}</span>${v147HasQty(x)?`<b>× ${esc(String(x.qty))}</b>`:""}</div>`).join("");
+ const wa=`<button type="button" class="btn" style="background:#25D366;color:#fff;padding:14px" data-id="${id}" onclick="v144Share(this.dataset.id,'wa')">WhatsApp</button>`;
  return `<article class="card v144-order" data-order-id="${id}"><div class="row"><b>${T(v144TypeLabel(o.type))} ${T("Na.")} ${esc(v144No(o.no))}</b><span class="v144-status v144-${esc(String(o.status||"draft"))}">${T(v144StatusLabel(o.status))}</span></div>
- <div class="muted">${esc(v144Day(o.day))} • ${T("Aliyeandaa")}: ${esc(o.by||"")}</div>${o.type==="customer"?`<div style="margin-top:4px">${T("Mteja")}: <b>${esc(o.customer||"")}</b>${o.phone?" • "+esc(o.phone):""}</div>`:""}
- <div class="v144-paper">${items}</div>${total?`<div class="row" style="margin-top:8px"><span>${T("Jumla")}</span><b>${esc(v144Money(total))}</b></div>`:""}${o.notes?`<div class="muted" style="margin-top:6px;overflow-wrap:anywhere">${T("Maelezo")}: ${esc(o.notes)}</div>`:""}
- <div class="v145-image-status" role="status" data-image-status="${id}"></div><button type="button" class="btn" data-image-id="${id}" onclick="v145SaveImage(this.dataset.imageId)">${T("Hifadhi picha")}</button>
- <div class="two" style="margin-top:12px"><button type="button" class="btn" style="background:#25D366;color:#fff;padding:14px" data-id="${id}" onclick="v144Share(this.dataset.id,'wa')">WhatsApp</button><button type="button" class="btn blue" style="padding:14px" data-id="${id}" onclick="v144Share(this.dataset.id,'sms')">SMS ${T("kawaida")}</button></div>
- ${own?`<div class="v144-actions">${open?`<button type="button" class="btn small" data-id="${id}" onclick="v144Edit(this.dataset.id)">${T("Hariri")}</button><button type="button" class="btn small" data-id="${id}" onclick="v144Done(this.dataset.id)">${T("Imekamilika")}</button>`:""}<button type="button" class="btn small red" data-id="${id}" onclick="v144Delete(this.dataset.id)">${T("Futa")}</button></div>`:""}</article>`;
+ <div class="muted">${esc(v144Day(o.day))} • ${T("Aliyeandaa")}: ${esc(o.by||"")}</div>
+ <div class="v144-paper">${items}</div>${o.notes?`<div class="muted" style="margin-top:6px;overflow-wrap:anywhere">${T("Maelezo")}: ${esc(o.notes)}</div>`:""}
+ ${admin?`<div class="v145-image-status" role="status" data-image-status="${id}"></div><button type="button" class="btn" data-image-id="${id}" onclick="v145SaveImage(this.dataset.imageId)">${T("Hifadhi picha")}</button>
+ <div class="two" style="margin-top:12px">${wa}<button type="button" class="btn blue" style="padding:14px" data-id="${id}" onclick="v144Share(this.dataset.id,'sms')">SMS ${T("kawaida")}</button></div>`
+ :`<div class="two" style="margin-top:12px">${wa}${sellerOpen?`<button type="button" class="btn blue" style="padding:14px" data-id="${id}" onclick="v147ToBoss(this.dataset.id)">${T("Tuma kwa bosi")}</button>`:""}</div>`}
+ ${admin?`<div class="v144-actions">${open?`<button type="button" class="btn small" data-id="${id}" onclick="v144Edit(this.dataset.id)">${T("Hariri")}</button><button type="button" class="btn small" data-id="${id}" onclick="v144Done(this.dataset.id)">${T("Imekamilika")}</button>`:""}<button type="button" class="btn small red" data-id="${id}" onclick="v144Delete(this.dataset.id)">${T("Futa")}</button></div>`
+ :own&&(sellerOpen||o.status==="pending")?`<div class="v144-actions">${sellerOpen?`<button type="button" class="btn small" data-id="${id}" onclick="v144Edit(this.dataset.id)">${T("Hariri")}</button>`:""}<button type="button" class="btn small red" data-id="${id}" onclick="v144Delete(this.dataset.id)">${T("Futa")}</button></div>`:""}</article>`;
 }
 function v144Render(force){
  const box=document.getElementById("v144Body");if(!box||!v144Active()||v144Draft)return;
- const admin=isRealAdmin(),me=currentUser(),list=v144Mine(),sig=JSON.stringify([list,admin,me,language,v144Loaded,v144LoadError]);
+ const admin=isRealAdmin(),me=currentUser(),list=v144Mine(),sig=JSON.stringify([list,admin,me,language,v144Loaded,v144LoadError,v147Pending]);
  if(!force&&sig===v144Signature)return;v144Signature=sig;const T=translateText;
- const head=`<div class="v144-new"><button type="button" class="btn v144-office" onclick="v144New('office')">${T("Oda ya ofisi")}</button></div><p class="muted" style="margin:8px 2px 16px">${T("Andika bidhaa zinazohitajika dukani, kisha tuma oda kwa WhatsApp au SMS.")}</p>`;
+ const head=`<div class="v144-new"><button type="button" class="btn v144-office" onclick="v144New('office')">${T("Oda ya ofisi")}</button></div><p class="muted" style="margin:8px 2px 16px">${T(admin?"Oda uliyothibitisha inafunguka hapa: weka idadi, kisha hifadhi picha au itume.":"Andika bidhaa zinazohitajika dukani, kisha tuma kwa bosi au kwa WhatsApp.")}</p>${admin?v147RequestsHtml(true):""}`;
  let body;
  if(!v144Loaded)body=`<div class="card"><div class="empty" role="status">${esc(v144LoadError?T("Oda hazijapakiwa.")+" "+v144LoadError:T("Inapakia..."))}</div></div>`;
  else body=(v144LoadError?`<div class="card"><div class="empty" role="alert">${esc(T("Oda hazijapakiwa.")+" "+v144LoadError)}</div></div>`:"")+`<div class="sectiontitle">${T("Oda zilizoandikwa")} (${list.length})</div>`+(list.length?list.map(o=>v144OrderHtml(o,admin,me)).join(""):`<div class="card"><div class="empty">${T("Hakuna oda bado. Gusa Oda ya ofisi kuanza kuandika.")}</div></div>`);
@@ -428,13 +441,14 @@ function v144TogglePicker(){const box=document.getElementById("v144Picker");if(!
 function v144Choose(id){const p=v144Product(id);if(!p||!v144Draft)return;document.getElementById("v144ItemName").value=String(p.name||"");const price=document.getElementById("v144ItemPrice");if(price&&Number(p.price)>0)price.value=Number(p.price).toLocaleString("en-US");document.getElementById("v144Picker")?.classList.add("hidden");document.getElementById("v144ItemQty")?.focus();}
 function v144RenderLines(){
  const box=document.getElementById("v144Lines");if(!box||!v144Draft)return;const T=translateText,items=v144Draft.items,total=v144Total(v144Draft);
- box.innerHTML=(items.length?items.map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}${Number(x.price)>0?` <small>@ ${esc(v144Money(x.price))}</small>`:""}${x.note?` <small>(${esc(x.note)})</small>`:""}</span><b>× ${esc(String(x.qty))}</b><button type="button" class="v144-x" aria-label="${esc(T("Ondoa")+" "+x.name)}" data-i="${i}" onclick="v144RemoveItem(Number(this.dataset.i))">×</button></div>`).join(""):`<div class="v144-line muted"><span>${T("Bado hujaandika bidhaa.")}</span></div>`)+(total?`<div class="v144-line"><span><b>${T("Jumla")}</b></span><b>${esc(v144Money(total))}</b></div>`:"");
+ box.innerHTML=(items.length?items.map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}${Number(x.price)>0?` <small>@ ${esc(v144Money(x.price))}</small>`:""}${x.note?` <small>(${esc(x.note)})</small>`:""}</span><input class="v147-qty" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" maxlength="16" aria-label="${esc(T("Idadi")+" - "+x.name)}" data-i="${i}" value="${esc(v147HasQty(x)?String(x.qty):"")}" oninput="v147LineQty(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><button type="button" class="v144-x" aria-label="${esc(T("Ondoa")+" "+x.name)}" data-i="${i}" onclick="v144RemoveItem(Number(this.dataset.i))">×</button></div>`).join(""):`<div class="v144-line muted"><span>${T("Bado hujaandika bidhaa.")}</span></div>`)+(total?`<div class="v144-line"><span><b>${T("Jumla")}</b></span><b>${esc(v144Money(total))}</b></div>`:"");
 }
+function v147LineQty(el){const x=v144Draft?.items?.[Number(el.dataset.i)];if(x)x.qty=el.value;}
 function v144FormItem(){return {name:document.getElementById("v144ItemName")?.value,qty:document.getElementById("v144ItemQty")?.value,price:document.getElementById("v144ItemPrice")?.value,note:document.getElementById("v144ItemNote")?.value};}
 function v144AddItem(){
  if(!v144Draft)return false;if(v144Draft.items.length>=V144_MAX_ITEMS){toast("Oda moja isizidi bidhaa 100.");return false;}
  const r=v144Item(v144FormItem(),v144Draft.type);if(!r.ok){toast(r.error);return false;}
- v144Draft.items.push(r.item);for(const id of ["v144ItemName","v144ItemQty","v144ItemPrice","v144ItemNote"]){const el=document.getElementById(id);if(el)el.value=id==="v144ItemQty"?"0":"";}
+ v144Draft.items.push(r.item);for(const id of ["v144ItemName","v144ItemQty","v144ItemPrice","v144ItemNote"]){const el=document.getElementById(id);if(el)el.value="";}
  v144RenderLines();document.getElementById("v144ItemName")?.focus();return true;
 }
 function v144RemoveItem(i){if(!v144Draft)return;v144Draft.items.splice(i,1);v144RenderLines();}
@@ -443,7 +457,7 @@ function v144RenderForm(){
  box.innerHTML=`<div class="v144-sheet"><div class="v144-sheet-head"><b data-shop>${esc(String(storeName||MPA_SMS_SHOP).toUpperCase())}</b><span>${T(customer?"ODA YA MTEJA":"ODA YA OFISI")}${d.no?" "+T("NA.")+" "+esc(v144No(d.no)):""}</span><small>${T("Tarehe")}: ${esc(v144Day(d.day))} • ${T("Aliyeandaa")}: ${esc(d.by)}</small></div>
  ${customer?`<div class="field"><label for="v144Customer">${T("Jina la mteja")}</label><input id="v144Customer" autocomplete="off" maxlength="80" value="${esc(d.customer||"")}"></div><div class="field"><label for="v144Phone">${T("Namba ya simu")}</label><div style="display:flex;gap:8px;align-items:center"><input id="v144Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="07..." value="${esc(d.phone||"")}" style="flex:1;min-width:0"><button type="button" class="btn small" aria-label="${T("Chagua kutoka contacts")}" title="${T("Chagua kutoka contacts")}" onclick="v144PickContact()" style="min-width:48px;height:48px">📇</button></div></div>`:`<p class="muted" style="margin:0 0 10px">${T("Andika bidhaa zilizoisha au zinazokaribia kuisha dukani.")}</p>`}
  <div class="sectiontitle" style="font-size:15px;margin:14px 0 4px">${T("Bidhaa za oda")}</div><div id="v144Lines" class="v144-paper"></div>
- <div class="v144-add"><div class="v145-item-row"><div class="field"><label for="v144ItemQty">${T("Idadi")}</label><input id="v144ItemQty" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" maxlength="16" value="0" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"></div><div class="field"><label for="v144ItemName">${T("Bidhaa")}</label><div style="display:flex;gap:8px;align-items:center"><input id="v144ItemName" autocomplete="off" maxlength="120" placeholder="${T("Andika jina la bidhaa")}" style="flex:1;min-width:0"><button type="button" class="btn small" aria-label="${T("Chagua bidhaa")}" title="${T("Chagua bidhaa")}" onclick="v144TogglePicker()" style="min-width:48px;height:48px">▾</button></div></div></div>
+ <div class="v144-add"><div class="v145-item-row"><div class="field"><label for="v144ItemName">${T("Bidhaa")}</label><div style="display:flex;gap:8px;align-items:center"><input id="v144ItemName" autocomplete="off" maxlength="120" placeholder="${T("Andika jina la bidhaa")}" style="flex:1;min-width:0"><button type="button" class="btn small" aria-label="${T("Chagua bidhaa")}" title="${T("Chagua bidhaa")}" onclick="v144TogglePicker()" style="min-width:48px;height:48px">▾</button></div></div><div class="field"><label for="v144ItemQty">${T("Idadi")}</label><input id="v144ItemQty" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" maxlength="16" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"></div></div>
  <div id="v144Picker" class="sale-picker hidden" style="margin:0 0 12px"><div class="sales-search mini"><span>⌕</span><input id="v144ProductSearch" autocomplete="off" oninput="v144FillProducts()" placeholder="${T("Tafuta bidhaa")}"></div><div id="v144PickerList" data-no-pull style="max-height:46vh;overflow:auto"></div></div>
  <button type="button" class="btn" style="width:100%;padding:13px" onclick="v144AddItem()">${T("Ongeza kwenye oda")}</button></div>
  <div class="field"><label for="v144Notes">${T("Maelezo ya ziada")}</label><textarea id="v144Notes" rows="3" maxlength="500">${esc(d.notes||"")}</textarea></div>
@@ -452,7 +466,7 @@ function v144RenderForm(){
  v144RenderLines();window.scrollTo(0,0);
 }
 function v144New(type){v144Draft={type:"office",items:[],notes:"",customer:"",phone:"",by:currentUser(),day:dateKey(now())};v144RenderForm();}
-function v144Edit(id){const o=v144Orders.find(x=>String(x.id)===String(id));if(!o||o.type!=="office"||o.status==="done")return;v144Draft={id:o.id,no:o.no,type:o.type,items:v108Copy(o.items||[]),notes:o.notes||"",customer:o.customer||"",phone:o.phone||"",by:o.by,day:o.day};v144RenderForm();}
+function v144Edit(id){const o=v144Orders.find(x=>String(x.id)===String(id));if(!o||o.type!=="office"||o.status==="done"||(!isRealAdmin()&&!v147SellerOpen(o)))return;v144Draft={id:o.id,no:o.no,type:o.type,items:v108Copy(o.items||[]),notes:o.notes||"",customer:o.customer||"",phone:o.phone||"",by:o.by,day:o.day};v144RenderForm();}
 function v144Close(){v144Draft=null;v144Render(true);window.scrollTo(0,0);}
 async function v144PickContact(){
  if(!(navigator.contacts&&typeof navigator.contacts.select==="function")){const k=mpaDeviceKind();toast(k==="ios"?"iPhone: Settings → Apps → Safari → Advanced → Feature Flags → washa “Contact Picker API”, kisha jaribu tena.":k==="android"?"Fungua mfumo kwa Google Chrome ili kuchagua contacts.":"Kompyuta haina contacts za simu. Andika jina na namba.");return {ok:false};}
@@ -475,17 +489,17 @@ async function v144Save(){return runOnce("v144-save",async()=>{
 function v144Share(id,kind){
  const o=v144Orders.find(x=>String(x.id)===String(id));if(!o)return;
  const url=v144ShareUrl(kind,v144SharePhone(o,isRealAdmin(),MPA_SHOP_PHONE),v144Text(o,storeName||MPA_SMS_SHOP,MPA_SHOP_PHONE),navigator.userAgent);
- if(o.status==="draft")void v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(q.status==="draft"){q.status="sent";q.sentAt=now().toISOString();}}).then(()=>v144Render(true));
+ if(isRealAdmin()&&["draft","accepted"].includes(o.status||"draft"))void v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(["draft","accepted"].includes(q.status||"draft")){q.status="sent";q.sentAt=now().toISOString();}}).then(()=>v144Render(true));
  v144Open(url);
 }
 function v144Open(url){location.href=url;}
-async function v144Done(id){return runOnce("v144-done-"+id,async()=>{const admin=isRealAdmin(),me=currentUser();const r=await v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(!admin&&q.by!==me)return {error:"Oda hii si yako."};q.status="done";q.doneAt=now().toISOString();});v144Render(true);if(!r.ok){toast(translateText("Oda haijahifadhiwa.")+" "+v144Problem(r));return {ok:false};}toast("Oda imekamilika ✓");return {ok:true};});}
-async function v144Delete(id){return runOnce("v144-del-"+id,async()=>{const admin=isRealAdmin(),me=currentUser(),o=v144Orders.find(x=>String(x.id)===String(id));if(!o)return {ok:false};if(!confirm(translateText("Futa oda hii? Haitarudi tena.")))return {ok:false};const r=await v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {};if(!admin&&q.by!==me)return {error:"Oda hii si yako."};s.orders=s.orders.filter(x=>String(x.id)!==String(id));});v144Render(true);if(!r.ok){toast(translateText("Oda haijafutwa.")+" "+v144Problem(r));return {ok:false};}toast("Oda imefutwa ✓");return {ok:true};});}
+async function v144Done(id){return runOnce("v144-done-"+id,async()=>{const admin=isRealAdmin(),me=currentUser();const r=await v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {error:"Oda hii haipo tena."};if(!admin)return {error:"Admin pekee."};q.status="done";q.doneAt=now().toISOString();});v144Render(true);if(!r.ok){toast(translateText("Oda haijahifadhiwa.")+" "+v144Problem(r));return {ok:false};}toast("Oda imekamilika ✓");return {ok:true};});}
+async function v144Delete(id){return runOnce("v144-del-"+id,async()=>{const admin=isRealAdmin(),me=currentUser(),o=v144Orders.find(x=>String(x.id)===String(id));if(!o)return {ok:false};if(!confirm(translateText("Futa oda hii? Haitarudi tena.")))return {ok:false};const r=await v144Mutate(s=>{const q=s.orders.find(x=>String(x.id)===String(id));if(!q)return {};if(!admin&&q.by!==me)return {error:"Oda hii si yako."};if(!admin&&!v147SellerOpen(q)&&q.status!=="pending")return {error:"Oda hii imeshathibitishwa na bosi; haiwezi kufutwa."};s.orders=s.orders.filter(x=>String(x.id)!==String(id));});v144Render(true);if(!r.ok){toast(translateText("Oda haijafutwa.")+" "+v144Problem(r));return {ok:false};}toast("Oda imefutwa ✓");return {ok:true};});}
 // Render locally; the prepared file is shared inside the next tap on phones.
 let v145Images=new Map(),v145Observer=null;
 function v145ImageKey(o){return JSON.stringify([o,storeName,MPA_SHOP_PHONE]);}
 function v145ImageStatus(id,message){const box=document.getElementById('v144Body');if(!box)return;const status=[...box.querySelectorAll('[data-image-status]')].find(el=>el.dataset.imageStatus===String(id));if(status)status.textContent=translateText(message);}
-function v145ImageHtml(o){return `<div class="v145-export"><div class="v144-sheet-head"><img src="logo.png" alt="Logo" style="margin:auto"><b>${esc(storeName||MPA_SMS_SHOP)}</b><span>ODA YA OFISI NA. ${esc(v144No(o.no))}</span><small>Tarehe: ${esc(v144Day(o.day))} • Aliyeandaa: ${esc(o.by||'')}</small></div><div class="v144-paper">${o.items.map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}</span><b>× ${esc(String(x.qty))}</b></div>`).join('')}</div>${o.notes?`<p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Maelezo ya ziada:</b> ${esc(o.notes)}</p>`:''}<p>Tafadhali thibitisha upatikanaji na bei.</p><b>Simu: ${esc(MPA_SHOP_PHONE)}</b></div>`;}
+function v145ImageHtml(o){return `<div class="v145-export"><div class="v144-sheet-head"><img src="logo.png" alt="Logo" style="margin:auto"><b>${esc(storeName||MPA_SMS_SHOP)}</b><span>ODA YA OFISI NA. ${esc(v144No(o.no))}</span><small>Tarehe: ${esc(v144Day(o.day))} • Aliyeandaa: ${esc(o.by||'')}</small></div><div class="v144-paper">${o.items.map((x,i)=>`<div class="v144-line"><span>${i+1}. ${esc(x.name)}</span>${v147HasQty(x)?`<b>× ${esc(String(x.qty))}</b>`:''}</div>`).join('')}</div>${o.notes?`<p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Maelezo ya ziada:</b> ${esc(o.notes)}</p>`:''}<p>Tafadhali thibitisha upatikanaji na bei.</p><b>Simu: ${esc(MPA_SHOP_PHONE)}</b></div>`;}
 function v145PrepareImage(id){
  const o=v144Mine().find(x=>String(x.id)===String(id));if(!o)return Promise.resolve(null);
  const key=v145ImageKey(o),old=v145Images.get(String(id));if(old?.key===key)return old.promise;
@@ -515,7 +529,44 @@ async function v145SaveImage(id){
  }catch(e){if(e.name!=='AbortError')v145ImageStatus(id,'Picha haijahifadhiwa. Gusa Hifadhi picha kujaribu tena.');return {ok:false,cancelled:e.name==='AbortError'};}
 }
 
-if(typeof showPage==='function'){const base=showPage;showPage=function(id,btn){base(id,btn);if(id==="orders"){document.getElementById("navMore")?.classList.add("active");v144Draft=null;v144Render(true);void v144Load(true);}};}
+// V147: orders a seller sent to the owner. Only the short "pending" list is read for the alert, never the whole order book.
+let v147Pending=[],v147CheckedAt=0,v147CheckJob=null,v147Timer=null;
+function v147Seen(){try{return new Set(JSON.parse(localStorage.getItem("mpaV147SeenOrders")||"[]").map(String));}catch(e){return new Set();}}
+function v147SetPending(list){
+ v147Pending=Array.isArray(list)?list.filter(x=>x&&x.id):[];if(!authProfile||!isRealAdmin()){v147Pending=[];return;}
+ const seen=v147Seen(),fresh=v147Pending.filter(x=>!seen.has(String(x.id)));
+ if(fresh.length){try{localStorage.setItem("mpaV147SeenOrders",JSON.stringify(v147Pending.map(x=>String(x.id)).slice(0,200)));}catch(e){}
+  const f=fresh[0],title=translateText("Oda mpya ya ofisi")+" "+translateText("Na.")+" "+v144No(f.no),detail=translateText("Aliyeandaa")+": "+String(f.by||"")+". "+translateText("Gusa kuthibitisha au kukataa");
+  try{playNotificationSignal();}catch(e){}try{if(document.hidden)void showSystemNotification({id:"oda-"+f.id,title,detail});}catch(e){}toast(title+" • "+detail);}
+ v147RenderRequests();try{updateNotifDot();}catch(e){}
+}
+function v147RequestsHtml(full){
+ if(!isRealAdmin()||!v147Pending.length)return "";const T=translateText;
+ return `<div class="sectiontitle">${T("Oda zinazosubiri uthibitisho")} (${v147Pending.length})</div>`+v147Pending.map(x=>{const id=esc(String(x.id)),o=full?v144Orders.find(q=>String(q.id)===String(x.id)):null;
+  return `<article class="card v147-request" data-request-id="${id}"><div class="row"><b>${T("Oda ya ofisi")} ${T("Na.")} ${esc(v144No(x.no))}</b><span class="v144-status v144-pending">${T("Inasubiri bosi")}</span></div><div class="muted">${T("Aliyeandaa")}: ${esc(String(x.by||""))} • ${T("Bidhaa")}: ${esc(String(x.n||0))}</div>${o?`<div class="v144-paper">${(o.items||[]).map((it,i)=>`<div class="v144-line"><span>${i+1}. ${esc(it.name)}</span>${v147HasQty(it)?`<b>× ${esc(String(it.qty))}</b>`:""}</div>`).join("")}</div>${o.notes?`<div class="muted" style="margin-top:6px;overflow-wrap:anywhere">${T("Maelezo")}: ${esc(o.notes)}</div>`:""}`:""}
+  <div class="two" style="margin-top:12px"><button type="button" class="btn red" style="padding:14px" data-id="${id}" onclick="v147Decide(this.dataset.id,false)">${T("Kataa")}</button><button type="button" class="btn blue" style="padding:14px" data-id="${id}" onclick="v147Decide(this.dataset.id,true)">${T("Thibitisha")}</button></div></article>`;}).join("");
+}
+function v147RenderRequests(){const box=document.getElementById("v147OrderRequests");if(box)box.innerHTML=v147RequestsHtml(false);if(v144Active()&&!v144Draft)v144Render(false);}
+function v147Check(force){
+ if(!authProfile||!sbClient||!isRealAdmin()||navigator.onLine===false)return Promise.resolve({ok:false});if(v147CheckJob)return v147CheckJob;
+ if(!force&&Date.now()-v147CheckedAt<60000)return Promise.resolve({ok:true});v147CheckedAt=Date.now();
+ v147CheckJob=Promise.resolve(sbClient.from("mpa_app_state").select("pending:payload->pending").eq("scope",V144_SCOPE).maybeSingle()).then(r=>{if(r.error)return {ok:false,error:r.error};v147SetPending(Array.isArray(r.data?.pending)?r.data.pending:[]);return {ok:true};},e=>({ok:false,error:e})).finally(()=>{v147CheckJob=null;});
+ return v147CheckJob;
+}
+async function v147ToBoss(id){return runOnce("v147-boss-"+id,async()=>{const me=currentUser(),nowIso=now().toISOString();toast("Inatuma…");const r=await v144Mutate(s=>v147ToBossApply(s,{id,user:me,nowIso}));v144Render(true);if(!r.ok){toast(translateText("Oda haijatumwa kwa bosi.")+" "+v144Problem(r));return {ok:false};}toast("Oda imetumwa kwa bosi ✓");return {ok:true};});}
+async function v147Decide(id,approve){return runOnce("v147-decide-"+id,async()=>{
+ const admin=isRealAdmin(),me=currentUser(),nowIso=now().toISOString();toast(approve?"Inathibitisha…":"Inakataa…");
+ const r=await v144Mutate(s=>v147DecideApply(s,{id,approve,admin,user:me,nowIso}));
+ if(!r.ok){toast(translateText("Uamuzi haujahifadhiwa.")+" "+v144Problem(r));void v147Check(true);return {ok:false};}
+ if(approve){showPage("orders",null);v144Edit(id);toast("Oda imethibitishwa. Weka idadi kisha hifadhi.");}else{v147RenderRequests();v144Render(true);toast("Oda imekataliwa ✓");}
+ return {ok:true};});}
+if(typeof refreshBusinessData==='function'){const base=refreshBusinessData;refreshBusinessData=async function(){const r=await base();void v147Check(false);return r;};}
+if(typeof loadCloudState==='function'){const base=loadCloudState;loadCloudState=async function(...a){const r=await base(...a);if(authProfile&&authProfile.role!=="admin"&&v147LoginRetired(authProfile.username)){toast("Jina hili la kuingia limebadilishwa na Msimamizi. Ingia kwa jina jipya.");await lockSession();}return r;};}
+if(typeof updateNotifDot==='function'){const base=updateNotifDot;updateNotifDot=function(){base();const dot=document.getElementById("notifDot");if(dot&&authProfile&&isRealAdmin()&&v147Pending.length){dot.classList.remove("hidden");dot.classList.add("count");}};}
+if(typeof renderNotifications==='function'){const base=renderNotifications;renderNotifications=function(){base();const box=document.getElementById("v147OrderRequests");if(box)box.innerHTML=v147RequestsHtml(false);};}
+if(typeof document!=='undefined'&&typeof setInterval==='function'&&document.addEventListener){v147Timer=setInterval(()=>{if(!document.hidden)void v147Check(false);},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)void v147Check(false);});}
+
+if(typeof showPage==='function'){const base=showPage;showPage=function(id,btn){base(id,btn);if(id==="orders"){document.getElementById("navMore")?.classList.add("active");v144Draft=null;v144Render(true);void v144Load(true);}if(id==="notifications"){void v147Check(true);}};}
 if(typeof render==='function'){const base=render;render=function(){base();v144Render(false);};}
-if(typeof v111ResetSessionCache==='function'){const base=v111ResetSessionCache;v111ResetSessionCache=function(){base();v145Observer?.disconnect();v145Images.clear();v144Orders=[];v144Loaded=false;v144LoadedAt=0;v144LoadError="";v144Draft=null;v144Signature="";const box=document.getElementById("v144Body");if(box)box.textContent="";};}
-if(typeof document!=='undefined'&&document.head){const style=document.createElement('style');style.textContent=`.v144-new{display:grid;grid-template-columns:1fr!important;gap:10px}.v144-new .btn{padding:16px 8px;font-weight:700}.v144-office{background:#111!important;color:#f5c400!important}.v144-sheet{background:#fff;border:1px solid #eceef1;border-radius:18px;padding:15px;margin-bottom:12px}.v144-sheet-head{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px;display:grid;gap:3px;overflow-wrap:anywhere}.v144-sheet-head b{font-size:17px;letter-spacing:.03em}.v144-sheet-head span{font-weight:700;color:#2450ff}.v144-sheet-head small{color:#666}.v144-paper{background:#fffdf3;border:1px solid #efe6c8;border-left:4px solid #f0a8a8;border-radius:10px;padding:2px 10px;margin-top:8px}.v144-line{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 0;border-bottom:1px solid #cfe0f5}.v144-line:last-child{border-bottom:0}.v144-line span{flex:1;min-width:0;overflow-wrap:anywhere}.v144-line small{color:#666}.v144-line>b{white-space:nowrap}.v144-x{width:36px;height:36px;border-radius:50%;background:#fde8e8;color:#b00020;font-size:20px;flex:none}.v144-add{border:1px dashed #cfd5df;border-radius:14px;padding:4px 12px 12px;margin:12px 0}.v144-status{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#eef0f4;color:#444;white-space:nowrap}.v144-sent{background:#e3efff;color:#1a47c7}.v144-done{background:#e3f6e8;color:#11772d}.v144-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}.v144-problem{color:#b00020;margin:8px 0;overflow-wrap:anywhere}.v144-problem:empty{display:none}.v144-order{overflow-wrap:anywhere}.v145-item-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:end}.v145-item-row .field{min-width:0}.v145-item-row #v144ItemQty{width:100%;height:48px;font-size:16px}.v145-export{background:#fff;color:#111;width:600px;padding:24px;font:16px Arial,sans-serif;box-sizing:border-box}.v145-export img{width:80px;height:80px;object-fit:contain}.v145-export .v144-line{min-height:40px}.v145-image-status{font-size:13px;margin-top:8px;color:#555}`;document.head.append(style);}
+if(typeof v111ResetSessionCache==='function'){const base=v111ResetSessionCache;v111ResetSessionCache=function(){base();v145Observer?.disconnect();v145Images.clear();v147Pending=[];v147CheckedAt=0;v144Orders=[];v144Loaded=false;v144LoadedAt=0;v144LoadError="";v144Draft=null;v144Signature="";const box=document.getElementById("v144Body");if(box)box.textContent="";};}
+if(typeof document!=='undefined'&&document.head){const style=document.createElement('style');style.textContent=`.v144-new{display:grid;grid-template-columns:1fr!important;gap:10px}.v144-new .btn{padding:16px 8px;font-weight:700}.v144-office{background:#111!important;color:#f5c400!important}.v144-sheet{background:#fff;border:1px solid #eceef1;border-radius:18px;padding:15px;margin-bottom:12px}.v144-sheet-head{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px;display:grid;gap:3px;overflow-wrap:anywhere}.v144-sheet-head b{font-size:17px;letter-spacing:.03em}.v144-sheet-head span{font-weight:700;color:#2450ff}.v144-sheet-head small{color:#666}.v144-paper{background:#fffdf3;border:1px solid #efe6c8;border-left:4px solid #f0a8a8;border-radius:10px;padding:2px 10px;margin-top:8px}.v144-line{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 0;border-bottom:1px solid #cfe0f5}.v144-line:last-child{border-bottom:0}.v144-line span{flex:1;min-width:0;overflow-wrap:anywhere}.v144-line small{color:#666}.v144-line>b{white-space:nowrap}.v144-x{width:36px;height:36px;border-radius:50%;background:#fde8e8;color:#b00020;font-size:20px;flex:none}.v144-add{border:1px dashed #cfd5df;border-radius:14px;padding:4px 12px 12px;margin:12px 0}.v144-status{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#eef0f4;color:#444;white-space:nowrap}.v144-sent{background:#e3efff;color:#1a47c7}.v144-done{background:#e3f6e8;color:#11772d}.v144-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}.v144-problem{color:#b00020;margin:8px 0;overflow-wrap:anywhere}.v144-problem:empty{display:none}.v144-order{overflow-wrap:anywhere}.v147-qty{width:74px;height:40px;flex:none;text-align:center;font-size:16px;border:1px solid #cfd5df;border-radius:10px;background:#fff;padding:0 6px}.v144-pending{background:#fff3d6;color:#8a5a00}.v144-accepted{background:#e3f6e8;color:#11772d}.v144-rejected{background:#fde8e8;color:#b00020}.v147-request{border-left:4px solid #f5c400}.v145-item-row{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px;align-items:end}.v145-item-row .field{min-width:0}.v145-item-row #v144ItemQty{width:100%;height:48px;font-size:16px}.v145-export{background:#fff;color:#111;width:600px;padding:24px;font:16px Arial,sans-serif;box-sizing:border-box}.v145-export img{width:80px;height:80px;object-fit:contain}.v145-export .v144-line{min-height:40px}.v145-image-status{font-size:13px;margin-top:8px;color:#555}`;document.head.append(style);}

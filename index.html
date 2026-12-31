@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V146 • Micky Phone Accessories</title>
+<title>M-P-A V147 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -427,6 +427,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
   </section>
 
   <section id="notifications" class="page">
+    <div id="v147OrderRequests" data-runtime-copy></div>
     <div id="stockRequestList"></div>
     <div class="row sectiontitle"><span>Arifa</span><button class="btn small" onclick="markNotificationsRead()">Soma zote</button></div>
     <div id="notificationList" class="card notiflist"></div>
@@ -612,7 +613,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
   <div class="modalhead"><h2 data-runtime-copy id="sellerPinModalTitle">Edit Muuzaji</h2><button type="button" class="close" aria-label="Funga" onclick="closeModal('sellerPinModal')">×</button></div>
   <p class="muted" style="margin:0 0 18px">Badilisha taarifa za muuzaji. Acha PIN wazi kama hutaki kuibadilisha.</p>
   <div class="field"><label for="sellerPinName">Jina la Muuzaji</label><input id="sellerPinName" type="text" placeholder="Andika jina la muuzaji" autocomplete="off"></div>
-  <div class="field"><label for="sellerPinUsername">Jina la kuingia</label><input id="sellerPinUsername" autocomplete="off" maxlength="40"><small class="muted">Unaweza kuandika jina jipya hapa. Kuhifadhi jina jipya la kuingia bado kunahitaji kuthibitisha huduma ya akaunti.</small></div>
+  <div class="field"><label for="sellerPinUsername">Jina la kuingia</label><input id="sellerPinUsername" autocomplete="off" maxlength="40"><small class="muted">Ukibadilisha jina la kuingia, weka pia namba ya siri mpya ya tarakimu 4. Muuzaji ataingia upya kwa jina na namba hiyo; jina la zamani litaacha kufanya kazi.</small></div>
   <div class="field"><label for="sellerPinInput">Namba ya siri - Namba ya siri mpya ya tarakimu 4 (hiari)</label><input id="sellerPinInput" class="seller-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Acha wazi kama haibadilishwi" autocomplete="new-password"></div>
   <div class="field"><label>Wadhifa</label><select id="sellerPinRole"><option value="user">Mtumiaji</option><option value="admin">Msimamizi</option></select></div>
   <div class="seller-pin-help">Muuzaji ataingia kwa kutumia username yake na PIN yake.</div>
@@ -635,7 +636,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V146";
+const MPA_APP_VERSION = "V147";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -1499,8 +1500,10 @@ const KNOWN_LOGIN_ROLES={
 const DEFAULT_USER_PERMISSIONS=["view_products","sell","add_stock","remove_stock","view_sales","view_reports","view_expenses","manage_expenses","view_expense_history"];
 
 function findAppUserForProfile(profile){if(!profile)return null;const name=String(profile.username||"").trim().toLowerCase().replace(/@mpa\.local$/,"");return users.find(u=>String(u.id)===String(profile.id)||String(u.authId||"")===String(profile.id))||users.find(u=>String(u.username||"").trim().toLowerCase()===name)||null}
+// V147: a sign-in name the Admin replaced stops working in the app, even if its old login account still exists.
+function v147LoginRetired(name){const n=String(name||"").trim().toLowerCase().replace(/@mpa\.local$/,"");if(!n)return false;return users.some(u=>Array.isArray(u.formerUsernames)&&u.formerUsernames.map(x=>String(x).toLowerCase()).includes(n))&&!users.some(u=>String(u.username||"").trim().toLowerCase()===n)}
 // V79: Apply the admin's latest limits to the signed-in user without needing a new login.
-function applyLivePermissions(){if(!authProfile||authProfile.role==="admin")return false;const cu=findAppUserForProfile(authProfile);if(!cu)return false;const next=[...new Set(Array.isArray(cu.permissions)?cu.permissions:[])].filter(x=>x!=="all").sort();const prev=flattenPermissions(authProfile.permissions).slice().sort();const active=cu.active!==false;if(JSON.stringify(next)===JSON.stringify(prev)&&active===(authProfile.active!==false))return false;authProfile={...authProfile,permissions:next,active:authProfile.active!==false&&active};return true}
+function applyLivePermissions(){if(!authProfile||authProfile.role==="admin")return false;if(v147LoginRetired(authProfile.username)){if(authProfile.active===false)return false;authProfile={...authProfile,active:false};return true}const cu=findAppUserForProfile(authProfile);if(!cu)return false;const next=[...new Set(Array.isArray(cu.permissions)?cu.permissions:[])].filter(x=>x!=="all").sort();const prev=flattenPermissions(authProfile.permissions).slice().sort();const active=cu.active!==false;if(JSON.stringify(next)===JSON.stringify(prev)&&active===(authProfile.active!==false))return false;authProfile={...authProfile,permissions:next,active:authProfile.active!==false&&active};return true}
 async function sellerAuthErrorText(error){try{const ctx=error?.context;if(ctx&&typeof ctx.clone==="function"){const body=await ctx.clone().json().catch(async()=>({error:await ctx.clone().text()}));const m=body?.error||body?.message;if(m)return String(m)}}catch(e){}return String(error?.message||"Edge Function ya user imeshindwa.")}
 async function callSellerAuth(body){
  if(!sbClient)throw new Error("Supabase haijaunganishwa.");
@@ -2508,28 +2511,40 @@ async function saveSellerPin(){
  if(!u){toast("Muuzaji hakupatikana.");return}
  if(!name){toast("Weka jina la muuzaji.");return}
  if(!/^[a-zA-Z0-9._-]{3,40}$/.test(username)){toast("Username iwe herufi/namba bila nafasi; ruhusiwa . _ - (herufi 3 hadi 40). ");return}
- if(username!==String(u.username||"")){const message="Jina jipya la kuingia halijahifadhiwa. Huduma ya akaunti bado haijathibitishwa kubadili jina la akaunti hii. Rudisha jina la zamani ili kuhifadhi jina la muuzaji au PIN.";document.getElementById("sellerPinProblem").textContent=translateText(message);toast(message);return}
+ const oldLogin=String(u.username||""),renamed=username.toLowerCase()!==oldLogin.trim().toLowerCase();
+ const problem=m=>{document.getElementById("sellerPinProblem").textContent=translateText(m);toast(m)};
  document.getElementById("sellerPinProblem").textContent="";
+ if(renamed){
+  if(u.role==="admin"){problem("Jina la kuingia la Msimamizi halibadilishwi hapa.");return}
+  if(users.some(x=>String(x.id)!==String(u.id)&&String(x.username||"").trim().toLowerCase()===username.toLowerCase())){problem("Jina hili la kuingia tayari linatumika. Chagua jingine.");return}
+  if(!/^\d{4}$/.test(pin)){problem("Unapobadili jina la kuingia, weka pia namba ya siri mpya ya tarakimu 4.");return}
+ }
+ const loginName=renamed?username:oldLogin;
  if(pin&&!/^\d{4}$/.test(pin)){toast("PIN mpya lazima iwe na tarakimu 4, au acha wazi bila kubadilisha.");return}
  if(u.role==="admin"&&role!=="admin"){toast("Akaunti ya Admin haiwezi kushushwa kuwa User hapa.");return}
- const old={displayName:u.displayName,fullName:u.fullName,password:u.password,role:u.role,permissions:[...(u.permissions||[])]};
+ const old={displayName:u.displayName,fullName:u.fullName,password:u.password,role:u.role,permissions:[...(u.permissions||[])],username:u.username,authId:u.authId,formerUsernames:u.formerUsernames};
  u.displayName=name;
  u.fullName=name;
  if(pin)u.password=pin;
  u.role=role;
  u.permissions=role==="admin"?["all"]:old.permissions.filter(x=>x!=="all");
  const btn=document.getElementById("sellerPinSaveBtn");if(btn){btn.disabled=true;btn.textContent=translateText("Inahifadhi...")}
- const needsAuth=!!pin||role!==old.role;
- try{if(needsAuth)await callSellerAuth({action:"upsert",username,pin:pin||undefined,displayName:name,role,permissions:u.permissions,active:u.active!==false});}
+ // V147: a new sign-in name is a new login account with the new PIN; the same seller record moves to it and the old name is retired.
+ if(renamed){u.username=username;u.authId=undefined;u.formerUsernames=[...new Set([...(Array.isArray(old.formerUsernames)?old.formerUsernames:[]).map(x=>String(x).toLowerCase()),oldLogin.trim().toLowerCase()])].filter(x=>x!==username.toLowerCase());}
+ const needsAuth=!!pin||role!==old.role||renamed;
+ try{if(needsAuth)await callSellerAuth({action:"upsert",username:loginName,pin:pin||undefined,displayName:name,role,permissions:u.permissions,active:u.active!==false});}
  catch(e){Object.assign(u,old);if(btn){btn.disabled=false;btn.textContent=translateText("Hifadhi Mabadiliko")}toast("Akaunti ya kuingia haikuandaliwa: "+String(e.message||e).slice(0,140)+". PIN haikubadilishwa; jaribu tena.");return}
 toast("Inahifadhi…");
  const state=await saveCloudState();
- if(!state?.ok){Object.assign(u,old);renderUserDetail();renderUsers();if(btn){btn.disabled=false;btn.textContent=translateText("Hifadhi Mabadiliko")}toast("Akaunti imesasishwa lakini Supabase haijathibitisha hifadhi ya mfumo. Refresh na hakiki.");return}
+ if(!state?.ok){Object.assign(u,old);renderUserDetail();renderUsers();if(btn){btn.disabled=false;btn.textContent=translateText("Hifadhi Mabadiliko")}
+  if(renamed){try{await callSellerAuth({action:"upsert",username,displayName:name,role:"user",permissions:[],active:false})}catch(e){}problem("Jina jipya la kuingia halijahifadhiwa; muuzaji aendelee na jina la zamani. Jaribu tena.");return}
+  toast("Akaunti imesasishwa lakini Supabase haijathibitisha hifadhi ya mfumo. Refresh na hakiki.");return}
+ if(renamed){try{await callSellerAuth({action:"upsert",username:oldLogin,displayName:name,role:"user",permissions:[],active:false})}catch(e){console.warn("Old sign-in name not switched off by the service; it stays blocked in the app",e)}}
  if(btn){btn.disabled=false;btn.textContent=translateText("Hifadhi Mabadiliko")}
  closeModal("sellerPinModal");
  showPage("users");renderUsers();
  notify("Taarifa za muuzaji zimehifadhiwa",u.username,"userDetail",u.id);
- toast("Mabadiliko yamehifadhiwa Supabase ✓");
+ toast(renamed?"Jina jipya la kuingia na namba ya siri vimehifadhiwa ✓":"Mabadiliko yamehifadhiwa Supabase ✓");
 }
 async function toggleUserStatus(id){
  if(!can("manage_users")){toast("Admin pekee.");return}
