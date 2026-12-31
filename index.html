@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V144 • Micky Phone Accessories</title>
+<title>M-P-A V145 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -491,7 +491,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <div id="storePanel" class="settings-inline settings-subpanel" hidden><b>Jina la Duka</b><div class="field"><label>Jina la Store</label><input id="storeNameInput" placeholder="Micky Phone Accessories"></div><button class="btn blue" onclick="saveStore()">Hifadhi Store</button></div>
       </div>
       <div class="settings-group-title">TAARIFA ZA BIDHAA</div>
-      <div class="settings-ios-list"><button id="v134Open" onclick="showPage('soldProducts',null)"><span class="setting-icon" style="background:#2450ff">▤</span><span class="setting-main">Bidhaa zilizouzwa</span><b>›</b></button><button type="button" id="v144Open" onclick="showPage('orders',null)"><span class="setting-icon" style="background:#f59e0b">✎</span><span class="setting-main">Andaa Oda <small>- Mteja na ofisi</small></span><b>›</b></button></div>
+      <div class="settings-ios-list"><button id="v134Open" onclick="showPage('soldProducts',null)"><span class="setting-icon" style="background:#2450ff">▤</span><span class="setting-main">Bidhaa zilizouzwa</span><b>›</b></button><button type="button" id="v144Open" onclick="showPage('orders',null)"><span class="setting-icon" style="background:#f59e0b">✎</span><span class="setting-main">Andaa Oda <small>- Oda ya ofisi</small></span><b>›</b></button></div>
       <div class="settings-group-title">RASILIMALI WATU</div>
       <div class="settings-ios-list">
         <button onclick="showPage('users',null)"><span class="setting-icon" style="background:#2450ff">👥</span><span class="setting-main">Wauzaji wa dukani <small>- Watumiaji</small></span><b>›</b></button>
@@ -611,11 +611,12 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
  <div class="modal seller-pin-modal">
   <div class="modalhead"><h2 data-runtime-copy id="sellerPinModalTitle">Edit Muuzaji</h2><button type="button" class="close" aria-label="Funga" onclick="closeModal('sellerPinModal')">×</button></div>
   <p class="muted" style="margin:0 0 18px">Badilisha taarifa za muuzaji. Acha PIN wazi kama hutaki kuibadilisha.</p>
-  <div class="field"><label>Jina la Muuzaji</label><input id="sellerPinName" type="text" placeholder="Andika jina la muuzaji" autocomplete="off"></div>
-  <div class="field"><label>UserName</label><input id="sellerPinUsername" readonly aria-readonly="true"><small class="muted">Username imechukuliwa kwenye akaunti ya muuzaji; hapa haibadilishwi.</small></div>
-  <div class="field"><label>PIN - PIN mpya ya tarakimu 4 (hiari)</label><input id="sellerPinInput" class="seller-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Acha wazi kama haibadilishwi" autocomplete="new-password"></div>
+  <div class="field"><label for="sellerPinName">Jina la Muuzaji</label><input id="sellerPinName" type="text" placeholder="Andika jina la muuzaji" autocomplete="off"></div>
+  <div class="field"><label for="sellerPinUsername">Jina la kuingia</label><input id="sellerPinUsername" autocomplete="off" maxlength="40"><small class="muted">Unaweza kuandika jina jipya hapa. Kuhifadhi jina jipya la kuingia bado kunahitaji kuthibitisha huduma ya akaunti.</small></div>
+  <div class="field"><label for="sellerPinInput">Namba ya siri - Namba ya siri mpya ya tarakimu 4 (hiari)</label><input id="sellerPinInput" class="seller-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Acha wazi kama haibadilishwi" autocomplete="new-password"></div>
   <div class="field"><label>Wadhifa</label><select id="sellerPinRole"><option value="user">Mtumiaji</option><option value="admin">Msimamizi</option></select></div>
   <div class="seller-pin-help">Muuzaji ataingia kwa kutumia username yake na PIN yake.</div>
+  <p id="sellerPinProblem" role="alert" style="color:#b00020;overflow-wrap:anywhere"></p>
   <button type="button" class="btn blue" id="sellerPinSaveBtn" style="width:100%;margin-top:18px" onclick="saveSellerPin()">Hifadhi Mabadiliko</button>
   <button type="button" class="btn red" id="sellerDeleteBtn" style="display:none;width:100%;margin-top:10px" onclick="deleteUser(window.sellerPinTargetId)">🗑️ Futa Muuzaji</button>
  </div>
@@ -634,7 +635,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V144";
+const MPA_APP_VERSION = "V145";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -2486,10 +2487,10 @@ function editCurrentUserDetail(){
 function openSellerPin(id,mode="pin"){
  if(!can("manage_users")){toast("Admin pekee.");return}
  const u=users.find(x=>String(x.id)===String(id));if(!u){toast("Muuzaji hakupatikana.");return}
- window.sellerPinTargetId=u.id;
+ window.sellerPinTargetId=u.id;document.getElementById("sellerPinProblem").textContent="";
  document.getElementById("sellerPinModalTitle").textContent=mode==="edit"?translateText("Edit Muuzaji"):translateText("Weka PIN ya Muuzaji");
  const deleteBtn=document.getElementById("sellerDeleteBtn");if(deleteBtn)deleteBtn.style.display=(mode==="edit"&&u.role!=="admin")?"block":"none";
- document.getElementById("sellerPinName").value=u.displayName||u.fullName||"";
+ document.getElementById("sellerPinName").value=u.displayName||u.fullName||u.username||"";
  document.getElementById("sellerPinUsername").value=u.username||"";
  document.getElementById("sellerPinInput").value="";
  document.getElementById("sellerPinRole").value=u.role||"user";
@@ -2506,7 +2507,9 @@ async function saveSellerPin(){
  const role=document.getElementById("sellerPinRole").value;
  if(!u){toast("Muuzaji hakupatikana.");return}
  if(!name){toast("Weka jina la muuzaji.");return}
- if(username!==String(u.username||"")){toast("Username ya muuzaji haiwezi kubadilishwa hapa.");return}
+ if(!/^[a-zA-Z0-9._-]{3,40}$/.test(username)){toast("Username iwe herufi/namba bila nafasi; ruhusiwa . _ - (herufi 3 hadi 40). ");return}
+ if(username!==String(u.username||"")){const message="Jina jipya la kuingia halijahifadhiwa. Huduma ya akaunti bado haijathibitishwa kubadili jina la akaunti hii. Rudisha jina la zamani ili kuhifadhi jina la muuzaji au PIN.";document.getElementById("sellerPinProblem").textContent=translateText(message);toast(message);return}
+ document.getElementById("sellerPinProblem").textContent="";
  if(pin&&!/^\d{4}$/.test(pin)){toast("PIN mpya lazima iwe na tarakimu 4, au acha wazi bila kubadilisha.");return}
  if(u.role==="admin"&&role!=="admin"){toast("Akaunti ya Admin haiwezi kushushwa kuwa User hapa.");return}
  const old={displayName:u.displayName,fullName:u.fullName,password:u.password,role:u.role,permissions:[...(u.permissions||[])]};
