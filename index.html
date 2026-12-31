@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo.png">
-<title>M-P-A V143 • Micky Phone Accessories</title>
+<title>M-P-A V144 • Micky Phone Accessories</title>
 <meta name="description" content="Micky Phone Accessories — mauzo, matumizi na madeni yanayohifadhiwa online.">
 <meta property="og:title" content="Micky Phone Accessories V125">
 <meta property="og:description" content="Bidhaa, mauzo na usimamizi wa Micky Phone Accessories.">
@@ -468,6 +468,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
     </div>
   </section>
   
+  <section id="orders" class="page">
+    <div class="users-head"><button class="back" aria-label="Rudi Settings" onclick="showPage('settings',null)">‹</button><h2>Andaa Oda</h2></div>
+    <div id="v144Body" data-runtime-copy></div>
+  </section>
+
   <section id="soldProducts" class="page">
     <div class="users-head"><button class="back" aria-label="Rudi Settings" onclick="showPage('settings',null)">‹</button><h2>Bidhaa zilizouzwa</h2></div>
     <div class="v134-filters"><div class="field"><label for="v134Month">Mwezi wa mauzo</label><input id="v134Month" type="month" onchange="v134LoadMonth()"></div><div class="field"><label for="v134Search">Tafuta bidhaa au kundi</label><input id="v134Search" type="search" placeholder="Mfano: sabufa au battery" oninput="v134Render()"></div></div>
@@ -486,7 +491,7 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
         <div id="storePanel" class="settings-inline settings-subpanel" hidden><b>Jina la Duka</b><div class="field"><label>Jina la Store</label><input id="storeNameInput" placeholder="Micky Phone Accessories"></div><button class="btn blue" onclick="saveStore()">Hifadhi Store</button></div>
       </div>
       <div class="settings-group-title">TAARIFA ZA BIDHAA</div>
-      <div class="settings-ios-list"><button id="v134Open" onclick="showPage('soldProducts',null)"><span class="setting-icon" style="background:#2450ff">▤</span><span class="setting-main">Bidhaa zilizouzwa</span><b>›</b></button></div>
+      <div class="settings-ios-list"><button id="v134Open" onclick="showPage('soldProducts',null)"><span class="setting-icon" style="background:#2450ff">▤</span><span class="setting-main">Bidhaa zilizouzwa</span><b>›</b></button><button type="button" id="v144Open" onclick="showPage('orders',null)"><span class="setting-icon" style="background:#f59e0b">✎</span><span class="setting-main">Andaa Oda <small>- Mteja na ofisi</small></span><b>›</b></button></div>
       <div class="settings-group-title">RASILIMALI WATU</div>
       <div class="settings-ios-list">
         <button onclick="showPage('users',null)"><span class="setting-icon" style="background:#2450ff">👥</span><span class="setting-main">Wauzaji wa dukani <small>- Watumiaji</small></span><b>›</b></button>
@@ -625,11 +630,11 @@ html,body,button,a,input,select,label,.tableitem,.productrow{touch-action:manipu
 <div id="expenseDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="expenseDetailContent"></div></div></div>
 <div id="saleDetailModal" class="modalback"><div class="modal sale-detail-wrap"><div id="saleDetailContent"></div></div></div>
 <div id="receiptModal" class="modalback"><div class="modal sale-detail-wrap"><div id="receiptContent"></div></div></div>
-<script src="translations.js?v=140"></script>
+<script src="translations.js?v=144"></script>
 <script src="wholesale.js?v=122"></script>
 <script>
 // M-P-A v41: do not reload the entire app state on realtime app-state events; only merge notifications.
-const MPA_APP_VERSION = "V143";
+const MPA_APP_VERSION = "V144";
 function renderAppVersion(){const el=document.getElementById("appVersionLabel");if(el)el.textContent="Toleo: "+MPA_APP_VERSION;}
 let mpaWaitingWorker=null;
 function setUpdateUI(state,msg){
@@ -3606,5 +3611,5 @@ async function v107saveExtraSale(){if(actionLocks.has("extra-sale"))return;
   v94closeModal();showSavedSale(order);void saveCloudState();notify("Mauzo ya ziada",title+" • "+money(price),"sales",order.id);
   toast(translateText("Mauzo ya ziada yamehifadhiwa ✓"));scheduleRender();});
 }
-</script><script src="online-support.js?v=140"></script></body>
+</script><script src="online-support.js?v=144"></script></body>
 </html>

@@ -201,3 +201,16 @@ Object.assign(MPA_TRANSLATIONS,{
 "Bei ni makadirio ya DarSMS bila VAT. Hakikisha kiasi rasmi kwenye ombi la malipo kabla ya kuweka PIN.":"Prices are DarSMS estimates excluding VAT. Check the official amount on the payment request before entering your PIN.",
 "Hakikisha kiasi rasmi kabla ya kuweka PIN.":"Check the official amount before entering your PIN."
 });
+
+Object.assign(MPA_TRANSLATIONS,{
+"Andaa Oda":"Prepare order","- Mteja na ofisi":"- Customer and office","Oda kwa mteja":"Customer order","Oda ya ofisi":"Office order","ODA YA MTEJA":"CUSTOMER ORDER","ODA YA OFISI":"OFFICE ORDER",
+"Oda kwa mteja ni ya bidhaa alizoagiza mteja. Oda ya ofisi ni ya bidhaa zilizoisha dukani zinazotakiwa kuletwa.":"A customer order lists what a customer has ordered. An office order lists items the shop has run out of and needs restocked.",
+"Oda zilizoandikwa":"Written orders","Hakuna oda bado. Chagua aina ya oda hapo juu kuanza kuandika.":"No orders yet. Choose an order type above to start writing.","Oda hazijapakiwa.":"Orders could not be loaded.",
+"Rasimu":"Draft","Imetumwa":"Sent","Imekamilika":"Completed","Aliyeandaa":"Prepared by","Bidhaa za oda":"Order items","Bado hujaandika bidhaa.":"No items written yet.",
+"Andika bidhaa zilizoisha au zinazokaribia kuisha dukani.":"Write the items that are out of stock or running low in the shop.","Andika jina la bidhaa":"Type the item name","Zilizopo":"In stock",
+"Bei ya kimoja (si lazima)":"Unit price (optional)","Maelezo ya bidhaa (si lazima)":"Item notes (optional)","Mfano rangi, aina au modeli":"E.g. colour, type or model","Ongeza kwenye oda":"Add to order","Maelezo ya ziada":"Extra notes","Hifadhi oda":"Save order",
+"Andika jina la bidhaa.":"Type the item name.","Idadi iwe namba kamili kuanzia 1.":"Quantity must be a whole number from 1.","Bei iwe namba kamili.":"Price must be a whole number.","Ongeza angalau bidhaa moja kwenye oda.":"Add at least one item to the order.","Oda moja isizidi bidhaa 100.":"One order cannot exceed 100 items.","Namba ya simu si sahihi.":"The phone number is not valid.",
+"Oda hii haipo tena.":"This order no longer exists.","Oda hii si yako.":"This order is not yours.","Oda hii imekamilika; haiwezi kubadilishwa.":"This order is completed and cannot be changed.","Oda zimefika 200. Futa oda za zamani zilizokamilika kwanza.":"There are 200 orders. Delete old completed orders first.",
+"Oda haijahifadhiwa.":"The order was not saved.","Oda imehifadhiwa ✓":"Order saved ✓","Oda imekamilika ✓":"Order completed ✓","Futa oda hii? Haitarudi tena.":"Delete this order? It cannot be restored.","Oda haijafutwa.":"The order was not deleted.","Oda imefutwa ✓":"Order deleted ✓"
+});
+Object.assign(MPA_TRANSLATIONS,{"Rudi":"Back","Ondoa":"Remove","kawaida":"regular","Na.":"No.","NA.":"NO."});
